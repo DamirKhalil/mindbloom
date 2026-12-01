@@ -452,15 +452,114 @@
   }
   @media (max-width: 820px) { .day-pulse { grid-template-columns: 1fr; } }
   .day-pulse-card {
-    position: relative; overflow: hidden; border-radius: 24px; padding: 16px 18px;
-    border: 1px solid color-mix(in oklab, var(--line) 65%, transparent);
-    min-height: 118px; display: grid; align-content: start; gap: 6px;
-    transition: transform 0.18s ease;
+    position: relative; overflow: hidden; border-radius: 22px; padding: 16px 18px;
+    border: 1px solid color-mix(in oklab, var(--line) 55%, transparent);
+    min-height: 112px; display: grid; align-content: start; gap: 6px;
+    background: color-mix(in oklab, var(--card) 92%, var(--cream));
+    color: var(--ink); text-decoration: none;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
   }
-  .day-pulse-card:hover { transform: translateY(-2px); }
-  .day-pulse-kicker { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
-  .day-pulse-title { font-size: 1.2rem; font-weight: 800; line-height: 1.2; }
-  .day-pulse-meta { font-size: 0.92rem; font-weight: 600; color: var(--muted-foreground); }
+  .day-pulse-card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px oklch(0.2 0.07 275 / 0.07); }
+  .day-pulse-cal { background: color-mix(in oklab, var(--lilac) 14%, white); }
+  .day-pulse-mail { background: color-mix(in oklab, var(--apricot) 12%, white); }
+  .day-pulse-wx { background: color-mix(in oklab, var(--skyblue) 14%, white); }
+  .day-pulse-kicker {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: color-mix(in oklab, var(--ink) 55%, transparent);
+  }
+  .day-pulse-title { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; line-height: 1.25; }
+  .day-pulse-meta { font-size: 0.88rem; font-weight: 500; color: color-mix(in oklab, var(--ink) 52%, transparent); }
+  .day-pulse-ico {
+    position: absolute; bottom: 14px; right: 14px; width: 22px; height: 22px;
+    color: color-mix(in oklab, var(--ink) 28%, transparent);
+  }
+
+  .home-hello-kicker {
+    margin: 0 0 6px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: color-mix(in oklab, var(--ink) 45%, transparent);
+  }
+  .home-hello-title {
+    margin: 0; font-family: var(--font-display); font-size: clamp(1.85rem, 4vw, 2.45rem);
+    font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; color: var(--ink);
+  }
+  .home-hello-sub {
+    margin: 0.45rem 0 0; font-size: 1rem; font-weight: 500;
+    color: color-mix(in oklab, var(--ink) 58%, transparent);
+  }
+
+  .home-events-head {
+    display: grid; gap: 14px; padding: 18px 18px 16px;
+    border-radius: 24px;
+    background: color-mix(in oklab, var(--card) 90%, var(--cream));
+    border: 1px solid color-mix(in oklab, var(--line) 55%, transparent);
+    box-shadow: inset 4px 0 0 color-mix(in oklab, var(--ink) 72%, transparent);
+  }
+  @media (min-width: 720px) {
+    .home-events-head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  }
+  .home-events-kicker {
+    margin: 0 0 4px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: color-mix(in oklab, var(--ink) 48%, transparent);
+  }
+  .home-events-title {
+    margin: 0; font-family: var(--font-display); font-size: clamp(1.45rem, 3vw, 1.9rem);
+    font-weight: 600; letter-spacing: -0.02em; line-height: 1.15;
+  }
+  .home-events-meta {
+    margin: 6px 0 0; font-size: 0.92rem; font-weight: 500;
+    color: color-mix(in oklab, var(--ink) 55%, transparent);
+  }
+  .home-day-switch { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .home-day-chip {
+    border: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
+    background: white; color: var(--ink); border-radius: 999px;
+    padding: 8px 14px; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+  }
+  .home-day-chip-on { background: var(--ink); color: var(--cream); border-color: transparent; }
+  .home-day-date input {
+    border: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
+    background: white; border-radius: 999px; padding: 8px 12px; font: inherit; font-weight: 600;
+  }
+
+  .weather-board {
+    border-radius: 24px; padding: 18px;
+    background: color-mix(in oklab, var(--card) 88%, var(--cream));
+    border: 1px solid color-mix(in oklab, var(--line) 55%, transparent);
+  }
+  .weather-kicker {
+    margin: 0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: color-mix(in oklab, var(--ink) 48%, transparent);
+  }
+  .weather-title {
+    margin: 4px 0 0; font-family: var(--font-display); font-size: 1.35rem; font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .weather-slots { display: grid; gap: 10px; margin-top: 14px; }
+  @media (min-width: 640px) { .weather-slots { grid-template-columns: 1fr 1fr; } }
+  .weather-slot {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center;
+    border-radius: 18px; padding: 14px 14px 12px;
+    background: color-mix(in oklab, white 82%, var(--cream));
+    border: 1px solid color-mix(in oklab, var(--line) 45%, transparent);
+  }
+  .weather-slot-kicker {
+    margin: 0; font-size: 0.8rem; font-weight: 700;
+    color: color-mix(in oklab, var(--ink) 58%, transparent);
+  }
+  .weather-slot-temp {
+    margin: 6px 0 0; font-family: var(--font-display); font-size: 1.85rem; font-weight: 600;
+    letter-spacing: -0.03em; line-height: 1; display: flex; flex-wrap: wrap; gap: 0;
+  }
+  .weather-slot-meta {
+    margin: 6px 0 0; font-size: 0.86rem; font-weight: 500;
+    color: color-mix(in oklab, var(--ink) 55%, transparent);
+  }
+  .weather-slot-art { width: 72px; height: auto; opacity: 0.92; }
+  .weather-note { margin: 12px 0 0; font-weight: 500; }
+  .weather-source {
+    margin: 12px 0 0; font-size: 0.78rem; font-weight: 500;
+    color: color-mix(in oklab, var(--ink) 45%, transparent);
+  }
   .cal-day-cell {
     position: relative; min-height: 64px; border-radius: 16px;
     display: grid; align-content: start; justify-items: center; gap: 4px;

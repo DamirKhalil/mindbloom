@@ -345,9 +345,8 @@ function SkyProp({ sky }: { sky: SkyArt }) {
 
 export function WeatherArt({ sky, className }: { sky: SkyArt; className?: string }) {
   return (
-    <svg viewBox="0 0 160 100" className={className} aria-hidden="true">
+    <svg viewBox="70 8 100 90" className={className} aria-hidden="true">
       <SkyProp sky={sky} />
-      <Creature kind="other" />
     </svg>
   );
 }

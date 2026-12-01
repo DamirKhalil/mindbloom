@@ -11,7 +11,6 @@ import { KidsToday } from "@/components/mb/kids-today";
 import { useQuickAdd } from "@/components/mb/quick-add";
 import { KindDayBoard } from "@/components/mb/kind-day";
 import { DayPulse } from "@/components/mb/day-pulse";
-import { SproutBody, SproutFace } from "@/components/mb/sprout";
 import { SectionRail } from "@/components/mb/section-rail";
 import { GoogleToday, useSynced } from "@/components/mb/google-data";
 
@@ -44,15 +43,16 @@ function Today() {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-7">
-      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
+      <header className="home-hello grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
         <div className="min-w-0">
-          <h1 className="mb-display text-[32px] leading-tight md:text-[46px]">Привет, {v.settings.name || "Елена"}</h1>
-          <p className="mt-1 text-[17px] font-medium md:text-[20px]">
+          <p className="home-hello-kicker">MindBloom</p>
+          <h1 className="home-hello-title">Привет, {v.settings.name || "Елена"}</h1>
+          <p className="home-hello-sub">
             Сегодня, <time dateTime={v.today}>{formatLong(v.today)}</time>
           </p>
         </div>
-        <button type="button" onClick={() => open()} className="mb-btn mb-btn-lg mb-btn-primary hidden md:inline-flex">
-          <Plus className="h-6 w-6" aria-hidden="true" /> Записать
+        <button type="button" onClick={() => open()} className="mb-btn mb-btn-primary hidden md:inline-flex">
+          <Plus className="h-5 w-5" aria-hidden="true" /> Записать
         </button>
       </header>
 
@@ -66,22 +66,21 @@ function Today() {
       <WeatherStrip city={v.settings.city} day={day} today={v.today} />
 
       <section aria-labelledby="events-title" className="grid grid-cols-[minmax(0,1fr)] gap-4">
-        <div className="mb-hero relative min-h-[230px] text-ink md:min-h-[210px]">
-          <SproutBody className="absolute inset-0 h-full w-full" />
-          <SproutFace className="pointer-events-none absolute right-2 top-[-12%] w-[38%] max-w-[300px] sm:top-[-16%] sm:w-[34%] lg:w-[26%]" />
-          <div className="relative z-10 flex h-full min-h-[230px] flex-col justify-end gap-3 p-6 pt-32 sm:pt-6 md:min-h-[210px] md:p-8">
-            <div>
-              <h2 id="events-title" className="text-[34px] font-extrabold leading-none md:text-[46px]">{dayTitle}</h2>
-              <p className="mt-2 text-[17px] font-semibold" data-testid="rhythm-events">{events.length ? `Событий: ${events.length}` : "Событий нет"} · <time dateTime={day}>{formatLong(day)}</time></p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Выбор дня">
-              <button type="button" aria-pressed={day === v.today} onClick={() => setDay(v.today)} className={day === v.today ? "mb-btn mb-btn-sm mb-btn-primary" : "mb-btn mb-btn-sm bg-card"}>Сегодня</button>
-              <button type="button" aria-pressed={day === tomorrow} onClick={() => setDay(tomorrow)} className={day === tomorrow ? "mb-btn mb-btn-sm mb-btn-primary" : "mb-btn mb-btn-sm bg-card"}>Завтра</button>
-              <label className="flex min-w-0 max-w-full items-center gap-2 text-[15px] font-bold">
-                <span className="sr-only">Выбрать дату</span>
-                <input type="date" value={day} onChange={(e) => isValidKey(e.target.value) && setDay(e.target.value)} className="mb-input h-auto min-h-11 min-w-0 max-w-full w-auto bg-card py-0" />
-              </label>
-            </div>
+        <div className="home-events-head">
+          <div className="min-w-0">
+            <p className="home-events-kicker">Расписание</p>
+            <h2 id="events-title" className="home-events-title">{dayTitle}</h2>
+            <p className="home-events-meta" data-testid="rhythm-events">
+              {events.length ? `Событий: ${events.length}` : "Событий нет"} · <time dateTime={day}>{formatLong(day)}</time>
+            </p>
+          </div>
+          <div className="home-day-switch" role="group" aria-label="Выбор дня">
+            <button type="button" aria-pressed={day === v.today} onClick={() => setDay(v.today)} className={day === v.today ? "home-day-chip home-day-chip-on" : "home-day-chip"}>Сегодня</button>
+            <button type="button" aria-pressed={day === tomorrow} onClick={() => setDay(tomorrow)} className={day === tomorrow ? "home-day-chip home-day-chip-on" : "home-day-chip"}>Завтра</button>
+            <label className="home-day-date">
+              <span className="sr-only">Выбрать дату</span>
+              <input type="date" value={day} onChange={(e) => isValidKey(e.target.value) && setDay(e.target.value)} />
+            </label>
           </div>
         </div>
         {loading && <p className="text-[15px]">Загружаю события Google…</p>}
