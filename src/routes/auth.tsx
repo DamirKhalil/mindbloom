@@ -3,10 +3,10 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { pageHead } from "@/lib/head";
 import { SproutFace } from "@/components/mb/sprout";
 import { oauthReturnPath } from "@/lib/oauth-return-path";
+import { LOVABLE_APP_ORIGIN, signInWithSocial } from "@/lib/social-auth";
 
 export const Route = createFileRoute("/auth")({
   head: () => pageHead("Вход", "Вход в личный кабинет MindBloom."),
@@ -54,10 +54,24 @@ function AuthPage() {
   }
 
   async function social(p: "google" | "lovable") {
-    const r = await lovable.auth.signInWithOAuth(p, {
-      redirect_uri: new URL(next, window.location.origin).href,
-    });
-    if (r.error) toast.error("Вход не удался, попробуйте ещё раз");
+    const r = await signInWithSocial(p, next);
+    if (r.error) {
+      toast.error(
+        r.error.message?.trim()
+          ? `Вход не удался: ${r.error.message}`
+          : "Вход не удался, попробуйте ещё раз",
+      );
+      return;
+    }
+    // On Cursor Apps, Google finishes on the Lovable host (OAuth allowlist).
+    if (
+      r.redirected &&
+      typeof window !== "undefined" &&
+      (window.location.hostname === "apps.grok.bot" ||
+        window.location.hostname.endsWith(".apps.grok.bot"))
+    ) {
+      toast.message(`Открываем вход через Google на ${LOVABLE_APP_ORIGIN.replace("https://", "")}`);
+    }
   }
 
   return (
@@ -73,7 +87,7 @@ function AuthPage() {
           </h1>
           <p className="mt-2 text-[15px] text-muted-foreground">
             {mode === "in"
-              ? "День, календарь, почта и дела — в одном спокойном месте."
+              ? "День, календарь, почта и дела — в одном спокойном месте. Вход через Google откроет ваш аккаунт MindBloom."
               : "Создайте аккаунт по почте. Письмо с подтверждением придёт сразу после регистрации."}
           </p>
 

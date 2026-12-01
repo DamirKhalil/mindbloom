@@ -6,13 +6,16 @@ const next = "/.lovable/oauth/consent?authorization_id=qa-return#decision";
 const mocks = vi.hoisted(() => ({ component: null as ComponentType | null, password: vi.fn(), signup: vi.fn(), social: vi.fn(), replace: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: { component: ComponentType }) => { mocks.component = options.component; return { useSearch: () => ({ next: "/.lovable/oauth/consent?authorization_id=qa-return#decision" }) }; } }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signInWithPassword: mocks.password, signUp: mocks.signup } } }));
-vi.mock("@/integrations/lovable/index", () => ({ lovable: { auth: { signInWithOAuth: mocks.social } } }));
+vi.mock("@/lib/social-auth", () => ({
+  LOVABLE_APP_ORIGIN: "https://mindbloom-elena.lovable.app",
+  signInWithSocial: mocks.social,
+}));
 vi.mock("@lovable.dev/cloud-auth-js/react", () => ({ LovableMark: () => null }));
 import "@/routes/auth";
 const original = window.location;
 beforeEach(() => {
   mocks.replace.mockReset(); mocks.password.mockReset().mockResolvedValue({ data: { session: {} }, error: null }); mocks.signup.mockReset().mockResolvedValue({ data: { session: null }, error: null }); mocks.social.mockReset().mockResolvedValue({ error: null });
-  Object.defineProperty(window, "location", { configurable: true, value: { origin: "https://mindbloom-elena.lovable.app", replace: mocks.replace } });
+  Object.defineProperty(window, "location", { configurable: true, value: { origin: "https://mindbloom-elena.lovable.app", hostname: "mindbloom-elena.lovable.app", replace: mocks.replace } });
   const Component = mocks.component; if (!Component) throw new Error("Auth component missing"); render(<Component />);
 });
 afterEach(() => { cleanup(); Object.defineProperty(window, "location", { configurable: true, value: original }); });
@@ -27,5 +30,5 @@ it("registration preserves the full consent return in its confirmation link", as
 });
 it.each(["Google", "Lovable"])("%s sign-in preserves the same consent return", async provider => {
   fireEvent.click(screen.getByRole("button", { name: "Продолжить с " + provider }));
-  await waitFor(() => expect(mocks.social).toHaveBeenCalledWith(provider.toLowerCase(), { redirect_uri: "https://mindbloom-elena.lovable.app" + next }));
+  await waitFor(() => expect(mocks.social).toHaveBeenCalledWith(provider.toLowerCase(), next));
 });
