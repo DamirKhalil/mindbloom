@@ -144,6 +144,15 @@ function AuthPage() {
               ? "Регистрация и вход на mindbloom.apps.grok.bot. Удобнее всего — код с почты."
               : "День, календарь, почта и дела — в одном месте."}
           </p>
+          <a
+            href="/demo"
+            className="mt-4 flex w-full items-center justify-center rounded-2xl border border-line bg-chartreuse/35 px-4 py-3 text-center text-[16px] font-extrabold text-ink"
+          >
+            Смотреть демонстрацию без входа
+          </a>
+          <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
+            Откроется кабинет с вымышленными данными. Ваш аккаунт и личные записи не подключаются.
+          </p>
 
           <form onSubmit={otpSent ? verifyCode : submitPassword} className="mb-auth-form mt-6">
             <div className="mb-field">

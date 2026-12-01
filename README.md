@@ -1,30 +1,27 @@
-# Welcome to your Lovable project
+# MindBloom
 
-This project was built with [Lovable](https://lovable.dev).
+Семейный кабинет дня: календарь, задачи, почта, заметки и школьный план. Проект перенесён из Lovable в Cursor; фронт публикуется на Cursor Apps.
 
-## Build with Lovable
+## Демонстрация без входа
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Чтобы посмотреть интерфейс на вымышленных данных (без Google, Lovable и email):
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+1. Откройте опубликованное приложение (private — вход в Cursor).
+2. Перейдите на `/demo`  
+   или на экране входа нажмите **«Смотреть демонстрацию без входа»**.
 
-## Development
+Демо не открывает личный аккаунт и ничего не пишет в облако. Основная авторизация не отключается.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Локальный запуск
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
 npm i
 npm run dev
 ```
 
-## Built with
+Сборка: `npm run build`, просмотр сборки: `npm run preview`.
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+## Стек
 
+- TanStack Start, React, TypeScript, Tailwind CSS
+- Данные аккаунта: Lovable Cloud / Supabase (реальный вход — отдельно от демо)

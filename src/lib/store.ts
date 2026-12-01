@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { addDays, todayKey } from "./dates";
+import { clearDemoFlag, isDemoFlagSet, setDemoFlag } from "./demo-flag";
 import { EMPTY_KIDS, kidsSchema, type Kids } from "./kids";
 import { fixedProfile } from "./profile";
 
@@ -392,6 +393,81 @@ export function declineImport() {
   set({ pendingImport: null });
 }
 
+/** Local-only preview identity — never written to Lovable Cloud. */
+export const DEMO_USER_ID = "__mindbloom_demo__";
+
+export function isDemoMode() {
+  return state.userId === DEMO_USER_ID || isDemoFlagSet();
+}
+
+export function enterDemoMode() {
+  setDemoFlag();
+}
+
+export function exitDemoMode() {
+  clearDemoFlag();
+  resetStore();
+}
+
+/** Sample kids schedule for the preview cabinet (fictional). */
+function buildDemoKids(): Kids {
+  return kidsSchema.parse({
+    children: [
+      {
+        name: "Альберт",
+        school: { start: "09:00", end: "16:45" },
+        lessons: {
+          mon: [
+            { title: "Чтение" },
+            { title: "Математика" },
+            { title: "Ест. науки" },
+            { title: "Испанский" },
+            { title: "Религия" },
+            { title: "Плавание" },
+          ],
+          tue: [{ title: "Математика" }, { title: "Испанский" }],
+          wed: [{ title: "Чтение" }, { title: "Математика" }, { title: "Ест. науки" }],
+          thu: [{ title: "Испанский" }, { title: "Математика" }],
+          fri: [{ title: "Чтение" }, { title: "Спорт" }],
+        },
+        clubs: [
+          { day: "mon", title: "Акроданс", start: "17:30" },
+          { day: "tue", title: "Английский", start: "18:00" },
+          { day: "wed", title: "Английский", start: "18:00" },
+          { day: "thu", title: "ММА", start: "18:30" },
+          { day: "fri", title: "ММА", start: "18:30" },
+        ],
+        kit: { sport: ["wed"], swim: ["mon"] },
+      },
+    ],
+    exceptions: [],
+  });
+}
+
+/** Opens the cabinet with fictional sample data only — no cloud load, no personal records. */
+export function startDemo() {
+  const today = todayKey();
+  const sample = buildDemo(today);
+  const data: Data = {
+    ...sample,
+    settings: { name: "Елена", demo: true, city: "Барселона" },
+    kids: buildDemoKids(),
+  };
+  gen++;
+  queue = Promise.resolve();
+  acked = data;
+  set({
+    data,
+    status: "ready",
+    userId: DEMO_USER_ID,
+    error: null,
+    notice: "Демонстрация: вымышленные данные. Ваш личный аккаунт не открыт.",
+    save: "saved",
+    saveError: null,
+    pendingImport: null,
+  });
+}
+
 export function resetStore() {
   gen++;
   queue = Promise.resolve();
@@ -432,6 +508,12 @@ function flush(): Promise<boolean> {
     const ops = diff(acked, target);
     if (!ops.ups.length && !ops.dels.length && !ops.docs.length) {
       if (state.data === target) set({ save: "saved", saveError: null });
+      return true;
+    }
+    // Demo preview never touches the cloud account.
+    if (userId === DEMO_USER_ID) {
+      acked = target;
+      set({ save: "saved", saveError: null });
       return true;
     }
     set({ save: "saving" });
@@ -608,36 +690,47 @@ export function buildDemo(today: string): Omit<Data, "settings" | "kids"> {
     events: [
       {
         id: "demo-e1",
-        title: "Пример: йога",
+        title: "Занятие Лауры — Taktikum",
         date: today,
-        start: "08:30",
-        end: "09:30",
-        place: "Студия у дома",
+        start: "09:00",
+        end: "10:00",
+        place: "Учёба · студия",
         demo: true,
       },
       {
         id: "demo-e2",
-        title: "Пример: встреча с учителем",
+        title: "Встреча с мисс Фило",
         date: today,
         start: "16:00",
         end: "16:30",
-        place: "Школа",
+        place: "Школа · Альберт",
         demo: true,
       },
       {
         id: "demo-e4",
-        title: "Пример: бассейн",
+        title: "Альберт — английский с Лизой",
         date: today,
         start: "18:00",
-        end: "19:00",
-        place: "Спорткомплекс",
+        end: "20:00",
+        place: "Учёба · 2 часа",
+        demo: true,
+      },
+      {
+        id: "demo-e5",
+        title: "Swimming — Альберт",
+        date: today,
+        start: "07:40",
+        end: "07:50",
+        place: "Бассейн · взять всё",
         demo: true,
       },
       {
         id: "demo-e3",
-        title: "Пример: ужин с друзьями",
-        date: addDays(today, 2),
-        start: "20:00",
+        title: "Ужин всей семьёй",
+        date: today,
+        start: "19:00",
+        end: "19:30",
+        place: "Дома",
         demo: true,
       },
     ],

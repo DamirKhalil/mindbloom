@@ -3,7 +3,20 @@ import { CalendarDays, Compass, FolderLock, Grid2x2, Mail, Plus, Settings, Stick
 import { useEffect, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuickAdd } from "./quick-add";
-import { confirmImport, declineImport, refreshIfIdle, resetStore, retryCloud, retrySave, startCloud, useStoreState } from "@/lib/store";
+import {
+  confirmImport,
+  declineImport,
+  exitDemoMode,
+  isDemoMode,
+  refreshIfIdle,
+  resetStore,
+  retryCloud,
+  retrySave,
+  startCloud,
+  startDemo,
+  useStoreState,
+} from "@/lib/store";
+import { isDemoFlagSet } from "@/lib/demo-flag";
 
 const NAV = [
   { to: "/", label: "Сегодня", icon: Sun },
@@ -29,14 +42,25 @@ export function AppShell({ children }: { children: ReactNode }) {
   const st = useStoreState();
   const ready = st.status === "ready";
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => { if (data.user) void startCloud(data.user.id); });
+    if (isDemoFlagSet()) {
+      startDemo();
+      return;
+    }
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user) void startCloud(data.user.id);
+    });
     const { data: sub } = supabase.auth.onAuthStateChange((ev, session) => {
       if (ev === "SIGNED_OUT") resetStore();
       else if (session?.user) void startCloud(session.user.id);
     });
-    const onVis = () => { if (document.visibilityState === "visible") void refreshIfIdle(); };
+    const onVis = () => {
+      if (document.visibilityState === "visible") void refreshIfIdle();
+    };
     document.addEventListener("visibilitychange", onVis);
-    return () => { sub.subscription.unsubscribe(); document.removeEventListener("visibilitychange", onVis); };
+    return () => {
+      sub.subscription.unsubscribe();
+      document.removeEventListener("visibilitychange", onVis);
+    };
   }, []);
   const path = useRouterState({ select: (s) => s.location.pathname });
   return (
@@ -72,7 +96,26 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <main id="main" className="px-4 pb-32 pt-6 sm:px-6 lg:ml-[232px] lg:px-10 lg:pb-16 lg:pt-8">
         <div className="mx-auto max-w-[1180px]">
-          {st.notice && <p role="status" className="mb-4 rounded-2xl bg-paper p-3 font-semibold">{st.notice}</p>}
+          {isDemoMode() && (
+            <div
+              role="status"
+              className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-chartreuse/40 px-4 py-3 font-semibold"
+            >
+              <span>Демонстрация на тестовых данных — без вашего аккаунта и без Google.</span>
+              <a
+                href="/auth"
+                className="mb-btn bg-card text-[15px]"
+                onClick={() => exitDemoMode()}
+              >
+                Выйти из демо
+              </a>
+            </div>
+          )}
+          {st.notice && !isDemoMode() && (
+            <p role="status" className="mb-4 rounded-2xl bg-paper p-3 font-semibold">
+              {st.notice}
+            </p>
+          )}
           {st.save === "failed" && (
             <div role="alert" className="mb-4 grid gap-2 rounded-2xl bg-coral p-3 font-semibold sm:flex sm:items-center sm:justify-between">
               <span>{st.saveError}</span>
