@@ -17,12 +17,11 @@ export function EventCard({ e, featured = false, index = 0 }: { e: DayEvent; fea
       <div className="event-card-header">
         <div className="event-card-meta">
           <span className="event-card-category">{KIND_LABEL[kind]}</span>
-          {e.account ? (
+          <time dateTime={e.date}>{formatDayMonth(e.date)}</time>
+          {e.account && (
             <span className="event-card-account" data-testid="event-account">
               Google · {e.account}
             </span>
-          ) : (
-            <time dateTime={e.date}>{formatDayMonth(e.date)}</time>
           )}
         </div>
         {editable && localId && <Button variant="ghost" size="icon" className="event-card-edit h-11 w-11 shrink-0 rounded-full" title="Изменить событие" aria-label={`${time}, ${e.title}, изменить`} onClick={() => open({ kind: "event", id: localId })}><Pencil aria-hidden="true" /></Button>}
