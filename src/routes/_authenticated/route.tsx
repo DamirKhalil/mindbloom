@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { KidsReminders } from "@/components/mb/kids-reminders";
 import { AppShell } from "@/components/mb/app-shell";
 import { isDemoFlagSet } from "@/lib/demo-flag";
 
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/_authenticated")({
   },
   component: () => (
     <AppShell>
+      <KidsReminders />
       <Outlet />
     </AppShell>
   ),
