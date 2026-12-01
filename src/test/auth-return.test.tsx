@@ -8,6 +8,7 @@ vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: { co
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signInWithPassword: mocks.password, signUp: mocks.signup } } }));
 vi.mock("@/lib/social-auth", () => ({
   LOVABLE_APP_ORIGIN: "https://mindbloom-elena.lovable.app",
+  openAuthPopup: () => ({ closed: false, location: { href: "" }, document: { write() {}, close() {} }, close() {} }),
   signInWithSocial: mocks.social,
 }));
 import "@/routes/auth";
@@ -29,5 +30,5 @@ it("registration preserves the full consent return in its confirmation link", as
 });
 it("Google sign-in preserves the same consent return", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Продолжить с Google" }));
-  await waitFor(() => expect(mocks.social).toHaveBeenCalledWith("google", next));
+  await waitFor(() => expect(mocks.social).toHaveBeenCalledWith("google", next, expect.anything()));
 });

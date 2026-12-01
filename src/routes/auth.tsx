@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/head";
 import { SproutFace } from "@/components/mb/sprout";
 import { oauthReturnPath } from "@/lib/oauth-return-path";
-import { signInWithSocial } from "@/lib/social-auth";
+import { openAuthPopup, signInWithSocial } from "@/lib/social-auth";
 
 export const Route = createFileRoute("/auth")({
   head: () => pageHead("Вход", "Вход в личный кабинет MindBloom."),
@@ -21,6 +21,7 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [googleWait, setGoogleWait] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -54,8 +55,18 @@ function AuthPage() {
   }
 
   async function social(p: "google" | "lovable") {
-    toast.message("Откроется окно Google. После входа вернитесь во вкладку MindBloom.");
-    const r = await signInWithSocial(p, next);
+    // Open the blank window in this click turn — iOS Safari drops opener if we await first.
+    const popup = openAuthPopup();
+    if (!popup) {
+      toast.error(
+        "Разрешите всплывающие окна для MindBloom и нажмите Google ещё раз. Или войдите по почте ниже.",
+      );
+      return;
+    }
+    setGoogleWait(true);
+    toast.message("Завершите вход в окне Google, затем вернитесь сюда — кабинет откроется сам.");
+    const r = await signInWithSocial(p, next, popup);
+    setGoogleWait(false);
     if (r.error) {
       toast.error(
         r.error.message?.trim()
@@ -96,8 +107,15 @@ function AuthPage() {
           ) : (
             <>
               <div className="mt-6 grid gap-3">
+                {googleWait && (
+                  <p className="rounded-2xl bg-paper px-4 py-3 text-[14px] leading-relaxed">
+                    Ждём Google… Не закрывайте эту вкладку MindBloom. Если открылась страница
+                    «You can close this window» — закройте её и вернитесь сюда.
+                  </p>
+                )}
                 <button
                   type="button"
+                  disabled={googleWait}
                   onClick={() => social("google")}
                   className="mb-btn w-full border border-[#747775] bg-white text-[#1F1F1F]"
                 >

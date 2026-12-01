@@ -6,7 +6,11 @@ export const LOVABLE_APP_ORIGIN = "https://mindbloom-elena.lovable.app";
 /** Published Cursor Apps host for MindBloom. */
 export const CURSOR_APPS_ORIGIN = "https://mindbloom.apps.grok.bot";
 
-const OAUTH_MESSAGE_ORIGINS = ["https://oauth.lovable.app", "https://lovable.dev"] as const;
+const OAUTH_MESSAGE_ORIGINS = [
+  "https://oauth.lovable.app",
+  "https://lovable.dev",
+  LOVABLE_APP_ORIGIN,
+] as const;
 const OAUTH_STATE_KEY = "mb_oauth_state";
 const OAUTH_NEXT_KEY = "mb_oauth_next";
 const POPUP_TIMEOUT_MS = 300_000;
@@ -60,28 +64,43 @@ function readOAuthMessage(data: unknown): OAuthMsg | null {
 }
 
 /**
- * Open the OAuth broker with an explicit opener link.
- * Modern browsers default window.open to noopener, which breaks web_message postMessage.
+ * Open a blank window in the same user-gesture turn (required on iOS Safari).
+ * Call this synchronously from the click handler BEFORE any await.
  */
-function openOAuthWindow(url: string): Window | null {
-  // Feature string must include noopener=false or opener is null and tokens never return.
-  if (isAppleTouchDevice()) {
-    return window.open(url, "_blank", "noopener=false,noreferrer=false");
+export function openAuthPopup(): Window | null {
+  // Match the Google-connect pattern: blank window first, then navigate.
+  // Avoid noreferrer/noopener — otherwise oauth.lovable.app cannot postMessage back.
+  const popup = window.open("", "mindbloom-oauth", "width=520,height=720");
+  if (!popup || popup === window) return null;
+  try {
+    popup.document.write(
+      "<!doctype html><title>MindBloom</title><body style='font-family:sans-serif;padding:24px'>Открываем вход Google…</body>",
+    );
+    popup.document.close();
+  } catch {
+    /* cross-write may fail; location assign still works */
   }
-  return window.open(
-    url,
-    "mindbloom-oauth",
-    "width=520,height=720,noopener=false,noreferrer=false",
-  );
+  return popup;
 }
 
 /**
- * Stay on Cursor Apps: open the Lovable OAuth broker with web_message,
- * receive tokens via postMessage, and never navigate the main window to Lovable.
+ * Stay on Cursor Apps: navigate a pre-opened popup to the Lovable OAuth broker
+ * with web_message, receive tokens via postMessage on this window.
  */
-async function signInOnCursorApps(provider: "google" | "lovable", nextPath = "/") {
+async function signInOnCursorApps(
+  provider: "google" | "lovable",
+  nextPath = "/",
+  popup: Window | null,
+) {
   if (provider === "lovable") {
     return { error: new Error("На этом адресе войдите через Google или почту.") };
+  }
+  if (!popup || popup.closed || popup === window) {
+    return {
+      error: new Error(
+        "Браузер заблокировал окно входа. Разрешите всплывающие окна для MindBloom и нажмите Google ещё раз. Или войдите по почте.",
+      ),
+    };
   }
 
   const state = randomState();
@@ -94,7 +113,7 @@ async function signInOnCursorApps(provider: "google" | "lovable", nextPath = "/"
 
   const params = new URLSearchParams({
     provider,
-    // Must be allowlisted (apps.grok.bot is not). Tokens return via postMessage.
+    // apps.grok.bot is not allowlisted; tokens return via postMessage to this window.
     redirect_uri: LOVABLE_APP_ORIGIN,
     state,
     response_mode: "web_message",
@@ -114,23 +133,24 @@ async function signInOnCursorApps(provider: "google" | "lovable", nextPath = "/"
     window.addEventListener("message", onMessage);
   });
 
-  const popup = openOAuthWindow(url);
-  if (!popup) {
+  try {
+    popup.location.href = url;
+  } catch {
     removeListener();
-    return {
-      error: new Error(
-        "Браузер заблокировал окно входа. Разрешите всплывающие окна для MindBloom и нажмите Google ещё раз.",
-      ),
-    };
+    return { error: new Error("Не удалось открыть окно Google. Попробуйте ещё раз или войдите по почте.") };
   }
 
-  // Do NOT poll popup.closed — Safari/iOS often reports closed=true while the tab is open,
-  // which cancels the listener before tokens arrive ("You can close this window" with no return).
+  // Never poll popup.closed on Safari — it false-fires and cancels the listener.
 
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
   const timeoutPromise = new Promise<never>((_, reject) => {
     timeoutId = setTimeout(
-      () => reject(new Error("Время входа истекло. Вернитесь во вкладку MindBloom и попробуйте ещё раз.")),
+      () =>
+        reject(
+          new Error(
+            "Время входа истекло. Вернитесь во вкладку MindBloom (не оставайтесь на oauth.lovable.app) и попробуйте ещё раз, либо войдите по почте.",
+          ),
+        ),
       POPUP_TIMEOUT_MS,
     );
   });
@@ -158,6 +178,11 @@ async function signInOnCursorApps(provider: "google" | "lovable", nextPath = "/"
     } catch {
       /* ignore */
     }
+    try {
+      window.focus();
+    } catch {
+      /* ignore */
+    }
     return {
       tokens: { access_token: data.access_token, refresh_token: data.refresh_token },
       error: null,
@@ -167,7 +192,6 @@ async function signInOnCursorApps(provider: "google" | "lovable", nextPath = "/"
   } finally {
     removeListener();
     if (timeoutId) clearTimeout(timeoutId);
-    // Don't force-close on iOS — the tab shows "You can close this window".
     if (!isAppleTouchDevice()) {
       try {
         popup.close();
@@ -189,9 +213,10 @@ const lovableAuth = createLovableAuth({
 export async function signInWithSocial(
   provider: Extract<OAuthProvider, "google" | "lovable">,
   nextPath = "/",
+  popup: Window | null = null,
 ) {
   if (onCursorAppsHost()) {
-    return signInOnCursorApps(provider, nextPath);
+    return signInOnCursorApps(provider, nextPath, popup ?? openAuthPopup());
   }
 
   const result = await lovableAuth.signInWithOAuth(provider, {
