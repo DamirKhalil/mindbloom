@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Возврат в MindBloom…</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: system-ui, sans-serif;
+        background: #f4f1ea;
+        color: #0e1440;
+        padding: 24px;
+      }
+      p { max-width: 28rem; line-height: 1.45; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <p id="msg">Возвращаем вас в кабинет MindBloom…</p>
+    <script>
+      (function () {
+        var APPS = "https://mindbloom.apps.grok.bot";
+        var params = new URLSearchParams(location.search);
+        var returnTo = params.get("return_to") || APPS + "/auth/callback";
+        var msg = document.getElementById("msg");
+        try {
+          var u = new URL(returnTo);
+          if (u.origin !== APPS) throw new Error("bad return");
+        } catch (e) {
+          msg.textContent = "Некорректный адрес возврата. Откройте mindbloom.apps.grok.bot/auth";
+          return;
+        }
+        var hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+        var query = new URLSearchParams(location.search);
+        var access = hash.get("access_token") || query.get("access_token");
+        var refresh = hash.get("refresh_token") || query.get("refresh_token");
+        if (!access || !refresh) {
+          msg.innerHTML =
+            "Не получили сессию входа. <a href=\"" +
+            APPS +
+            "/auth\">Открыть вход MindBloom</a>";
+          return;
+        }
+        var next = hash.get("next") || query.get("next") || "/";
+        var out = new URL("/auth/callback", APPS);
+        out.hash = new URLSearchParams({
+          access_token: access,
+          refresh_token: refresh,
+          next: next,
+        }).toString();
+        location.replace(out.href);
+      })();
+    </script>
+  </body>
+</html>
