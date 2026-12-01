@@ -9,7 +9,7 @@ import { EventCard } from "@/components/mb/event-card";
 import { WeatherStrip } from "@/components/mb/weather";
 import { KidsToday } from "@/components/mb/kids-today";
 import { useQuickAdd } from "@/components/mb/quick-add";
-import { TaskCard } from "@/components/mb/task-card";
+import { TaskBoard } from "@/components/mb/task-board";
 import { DayPulse } from "@/components/mb/day-pulse";
 import { SproutBody, SproutFace } from "@/components/mb/sprout";
 import { SectionRail } from "@/components/mb/section-rail";
@@ -108,16 +108,13 @@ function Today() {
             <h2 id="tasks-title" className="min-w-0 break-words text-[28px] font-extrabold">Задачи на сегодня</h2>
             <Link to="/tasks" className="min-w-0 break-words font-bold underline decoration-2 underline-offset-4">Все задачи</Link>
           </div>
-          {listed.length ? (
-            <div className="grid gap-4 lg:grid-cols-2">
-              {listed.map((t, i) => <TaskCard key={t.id} task={t} today={v.today} index={i} />)}
-            </div>
-          ) : (
-            <div className="rounded-3xl bg-paper p-6">
-              <p className="text-[22px] font-bold">Список чист</p>
-              <button type="button" onClick={() => open({ kind: "task" })} className="mb-btn mb-btn-primary mt-4">Новая задача</button>
-            </div>
-          )}
+          <TaskBoard
+            tasks={listed}
+            today={v.today}
+            events={v.events}
+            emptyTitle="Список чист"
+            showCareWhenClear
+          />
         </section>
       </div>
       {v.settings.demo && <p className="rounded-2xl bg-paper px-4 py-3 text-[15px] font-semibold">Включен пример: часть записей вымышлена и помечена «пример».</p>}
