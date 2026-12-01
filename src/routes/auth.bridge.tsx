@@ -34,10 +34,13 @@ function AuthBridge() {
         setErr("Сессия не найдена. Попробуйте войти ещё раз.");
         return;
       }
+      // Prefer hash over query so tokens are less likely to hit logs/Referer.
       const url = new URL("/auth/callback", returnTo);
-      url.searchParams.set("access_token", data.session.access_token);
-      url.searchParams.set("refresh_token", data.session.refresh_token);
-      url.searchParams.set("next", search.next || "/");
+      url.hash = new URLSearchParams({
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token,
+        next: search.next || "/",
+      }).toString();
       window.location.replace(url.href);
     })();
     return () => {

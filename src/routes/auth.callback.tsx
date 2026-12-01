@@ -4,9 +4,23 @@ import { pageHead } from "@/lib/head";
 import { supabase } from "@/integrations/supabase/client";
 import { oauthReturnPath } from "@/lib/oauth-return-path";
 
+type CallbackTokens = { access_token?: string; refresh_token?: string; next?: string };
+
+function tokensFromHash(): CallbackTokens {
+  if (typeof window === "undefined") return {};
+  const raw = window.location.hash.replace(/^#/, "");
+  if (!raw) return {};
+  const h = new URLSearchParams(raw);
+  const access_token = h.get("access_token") ?? undefined;
+  const refresh_token = h.get("refresh_token") ?? undefined;
+  const nextRaw = h.get("next");
+  const next = nextRaw ? oauthReturnPath(nextRaw) : undefined;
+  return { access_token, refresh_token, next };
+}
+
 export const Route = createFileRoute("/auth/callback")({
   head: () => pageHead("Вход", "Завершение входа в MindBloom."),
-  validateSearch: (s: Record<string, unknown>): { access_token?: string; refresh_token?: string; next?: string } => ({
+  validateSearch: (s: Record<string, unknown>): CallbackTokens => ({
     ...(typeof s["access_token"] === "string" ? { access_token: s["access_token"] } : {}),
     ...(typeof s["refresh_token"] === "string" ? { refresh_token: s["refresh_token"] } : {}),
     ...(typeof s["next"] === "string" ? { next: oauthReturnPath(s["next"]) } : {}),
@@ -14,14 +28,24 @@ export const Route = createFileRoute("/auth/callback")({
   component: AuthCallback,
 });
 
-/** Receives tokens from the Lovable OAuth bridge and opens the cabinet on this host. */
+/** Receives tokens from the OAuth bridge (hash preferred) and opens the cabinet. */
 function AuthCallback() {
-  const { access_token, refresh_token, next = "/" } = Route.useSearch();
+  const search = Route.useSearch();
   const [err, setErr] = useState("");
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      const fromHash = tokensFromHash();
+      const access_token = fromHash.access_token || search.access_token;
+      const refresh_token = fromHash.refresh_token || search.refresh_token;
+      const next = fromHash.next || search.next || "/";
+
+      // Drop secrets from the address bar as soon as we read them.
+      if (typeof window !== "undefined" && (window.location.hash || window.location.search)) {
+        window.history.replaceState(null, "", "/auth/callback");
+      }
+
       if (!access_token || !refresh_token) {
         setErr("Нет токенов входа.");
         return;
@@ -37,7 +61,7 @@ function AuthCallback() {
     return () => {
       cancelled = true;
     };
-  }, [access_token, refresh_token, next]);
+  }, [search.access_token, search.refresh_token, search.next]);
 
   return (
     <main className="grid min-h-screen place-items-center bg-background px-4">

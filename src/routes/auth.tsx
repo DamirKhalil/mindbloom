@@ -54,6 +54,7 @@ function AuthPage() {
   }
 
   async function social(p: "google" | "lovable") {
+    toast.message("Откроется окно Google. После входа вернитесь во вкладку MindBloom.");
     const r = await signInWithSocial(p, next);
     if (r.error) {
       toast.error(
@@ -64,9 +65,7 @@ function AuthPage() {
       return;
     }
     if ("redirected" in r && r.redirected) return;
-    if (!("redirected" in r) || !r.redirected) {
-      window.location.replace(next);
-    }
+    window.location.replace(next);
   }
 
   return (
