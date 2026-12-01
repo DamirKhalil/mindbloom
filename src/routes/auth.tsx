@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/head";
 import { SproutFace } from "@/components/mb/sprout";
 import { oauthReturnPath } from "@/lib/oauth-return-path";
-import { LOVABLE_APP_ORIGIN, signInWithSocial } from "@/lib/social-auth";
+import { onCursorAppsHost, signInWithSocial } from "@/lib/social-auth";
 
 export const Route = createFileRoute("/auth")({
   head: () => pageHead("Вход", "Вход в личный кабинет MindBloom."),
@@ -22,8 +22,10 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [hideLovable, setHideLovable] = useState(false);
 
   useEffect(() => {
+    setHideLovable(onCursorAppsHost());
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) window.location.replace(next);
     });
@@ -42,6 +44,7 @@ function AuthPage() {
         : await supabase.auth.signUp({
             email,
             password,
+            // Always return to this host (apps.grok.bot when published here).
             options: { emailRedirectTo: new URL(next, window.location.origin).href },
           });
     setBusy(false);
@@ -63,14 +66,9 @@ function AuthPage() {
       );
       return;
     }
-    // On Cursor Apps, Google finishes on the Lovable host (OAuth allowlist).
-    if (
-      r.redirected &&
-      typeof window !== "undefined" &&
-      (window.location.hostname === "apps.grok.bot" ||
-        window.location.hostname.endsWith(".apps.grok.bot"))
-    ) {
-      toast.message(`Открываем вход через Google на ${LOVABLE_APP_ORIGIN.replace("https://", "")}`);
+    if ("redirected" in r && r.redirected) return;
+    if (!("redirected" in r) || !r.redirected) {
+      window.location.replace(next);
     }
   }
 
@@ -127,13 +125,15 @@ function AuthPage() {
                   </svg>
                   Продолжить с Google
                 </button>
-                <button
-                  type="button"
-                  onClick={() => social("lovable")}
-                  className="mb-btn w-full border border-line bg-card"
-                >
-                  <LovableMark className="h-[18px] w-[18px]" /> Продолжить с Lovable
-                </button>
+                {!hideLovable && (
+                  <button
+                    type="button"
+                    onClick={() => social("lovable")}
+                    className="mb-btn w-full border border-line bg-card"
+                  >
+                    <LovableMark className="h-[18px] w-[18px]" /> Продолжить с Lovable
+                  </button>
+                )}
               </div>
 
               <p className="mb-auth-divider">или по почте</p>

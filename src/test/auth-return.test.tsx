@@ -8,6 +8,7 @@ vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: { co
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signInWithPassword: mocks.password, signUp: mocks.signup } } }));
 vi.mock("@/lib/social-auth", () => ({
   LOVABLE_APP_ORIGIN: "https://mindbloom-elena.lovable.app",
+  onCursorAppsHost: () => false,
   signInWithSocial: mocks.social,
 }));
 vi.mock("@lovable.dev/cloud-auth-js/react", () => ({ LovableMark: () => null }));

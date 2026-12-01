@@ -25,15 +25,15 @@ export const KIND_LABEL: Record<EventKind, string> = {
   other: "Дело",
 };
 
-/** Quiet-day cards: shared paper fill + kind accent stripe (see styles.css). */
+/** Solid pastel fills — Lovable schedule cards (lilac / lime / rose / sky). */
 export const KIND_BG: Record<EventKind, string> = {
-  study: "event-card-quiet event-card-accent-study",
-  meeting: "event-card-quiet event-card-accent-meeting",
-  trip: "event-card-quiet event-card-accent-trip",
-  health: "event-card-quiet event-card-accent-health",
-  sport: "event-card-quiet event-card-accent-sport",
-  family: "event-card-quiet event-card-accent-family",
-  other: "event-card-quiet event-card-accent-other",
+  study: "bg-lilac",
+  meeting: "bg-rose",
+  trip: "bg-skyblue",
+  health: "bg-paper",
+  sport: "bg-chartreuse",
+  family: "bg-rose",
+  other: "bg-paper",
 };
 
 export type DayEvent = {
