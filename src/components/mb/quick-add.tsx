@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 export type Kind = "note" | "task" | "event";
-export type Target = { kind: Kind; id?: string; date?: string };
+export type Target = { kind: Kind; id?: string; date?: string; title?: string; due?: string; body?: string };
 
 const Ctx = createContext<{ open: (t?: Partial<Target>) => void }>({ open: () => {} });
 export const useQuickAdd = () => useContext(Ctx);
@@ -37,6 +37,9 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
     const next: Target = { kind: t?.kind ?? "note" };
     if (t?.id) next.id = t.id;
     if (t?.date) next.date = t.date;
+    if (t?.title) next.title = t.title;
+    if (t?.due) next.due = t.due;
+    if (t?.body) next.body = t.body;
     setTarget(next);
     setN((x) => x + 1);
   }, []);
@@ -76,10 +79,10 @@ function EntryForm({ target, onDone, onReturnFocus }: { target: Target; onDone: 
   const [error, setError] = useState("");
   const [f, setF] = useState<Form>(() => {
     const base: Form = {
-      title: "",
-      body: "",
+      title: target.title ?? "",
+      body: target.body ?? "",
       pinned: false,
-      due: "",
+      due: target.due ?? "",
       date: target.date ?? todayKey(),
       start: "",
       end: "",
