@@ -6,6 +6,7 @@ import { useView } from "@/lib/store";
 import { EmptyState, PageHeader } from "@/components/mb/ui";
 import { useQuickAdd } from "@/components/mb/quick-add";
 import { Peeker } from "@/components/mb/peeker";
+import { KindDayBoard } from "@/components/mb/kind-day";
 import { TaskCard } from "@/components/mb/task-card";
 import { cn } from "@/lib/utils";
 
@@ -50,6 +51,8 @@ function TasksPage() {
             <EmptyState art={<div className="relative aspect-[16/7] w-full overflow-hidden rounded-[22px]" style={{ background: "var(--coral)" }}><Peeker shape="circle" mouth="o" look={[-0.6, 0.4]} color="var(--ink)" className="absolute -bottom-14 right-6 h-[130%]" /></div>} title="Дел пока нет" text="Добавьте первое дело — счетчик выполненного начнет считать." action={<button type="button" onClick={() => open({ kind: "task" })} className="mb-btn mb-btn-primary">Добавить дело</button>} />
           ) : list.length === 0 ? (
             <p className="rounded-3xl border border-dashed border-line p-6 text-lg font-bold">{f === "done" ? "Выполненных пока нет." : "Все дела сделаны!"}</p>
+          ) : f === "active" ? (
+            <KindDayBoard events={[]} tasks={list} day={v.today} today={v.today} />
           ) : (
             <div className="grid gap-4">
               {list.map((t, i) => (

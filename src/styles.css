@@ -255,6 +255,161 @@
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-3px); }
   }
+
+  /* Day-by-kind board (reference: category cards + progress + motion) */
+  .kind-day { display: grid; gap: 14px; }
+  .kind-group {
+    position: relative; overflow: hidden;
+    border-radius: 28px; border: 1px solid color-mix(in oklab, var(--line) 55%, transparent);
+    background: color-mix(in oklab, var(--card) 88%, var(--cream));
+    box-shadow: 0 10px 24px oklch(0.2 0.07 275 / 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .kind-group:hover { transform: translateY(-2px); box-shadow: 0 14px 28px oklch(0.2 0.07 275 / 0.08); }
+  .kind-group-study { background: color-mix(in oklab, var(--lilac) 18%, var(--card)); }
+  .kind-group-meeting { background: color-mix(in oklab, var(--apricot) 16%, var(--card)); }
+  .kind-group-sport { background: color-mix(in oklab, var(--chartreuse) 18%, var(--card)); }
+  .kind-group-family { background: color-mix(in oklab, var(--rose) 16%, var(--card)); }
+  .kind-group-health { background: color-mix(in oklab, var(--skyblue) 16%, var(--card)); }
+  .kind-group-trip { background: color-mix(in oklab, var(--skyblue) 22%, var(--card)); }
+  .kind-group-other { background: color-mix(in oklab, var(--cream) 55%, var(--card)); }
+  .kind-group-head {
+    display: grid; width: 100%; grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center; gap: 10px 12px; padding: 16px 16px 12px;
+    text-align: left; cursor: pointer; background: transparent; border: 0; color: inherit;
+  }
+  .kind-group-icon {
+    display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px;
+    background: color-mix(in oklab, var(--cream) 70%, white); color: var(--ink);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 8%, transparent);
+  }
+  .kind-group-title {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px;
+    font-family: var(--font-sans); font-size: 1.05rem; font-weight: 700; line-height: 1.25;
+  }
+  .kind-group-count { font-size: 0.8125rem; font-weight: 600; color: color-mix(in oklab, var(--ink) 55%, transparent); }
+  .kind-progress {
+    display: block; margin-top: 8px; height: 7px; border-radius: 999px;
+    background: color-mix(in oklab, var(--ink) 8%, transparent); overflow: hidden;
+  }
+  .kind-progress-bar {
+    display: block; height: 100%; border-radius: inherit;
+    background: color-mix(in oklab, var(--ink) 72%, var(--event-accent, var(--lilac)));
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .kind-group-study .kind-progress-bar { background: color-mix(in oklab, var(--lilac) 75%, var(--ink)); }
+  .kind-group-meeting .kind-progress-bar { background: color-mix(in oklab, var(--apricot) 80%, var(--ink)); }
+  .kind-group-sport .kind-progress-bar { background: color-mix(in oklab, var(--chartreuse) 70%, var(--ink)); }
+  .kind-group-family .kind-progress-bar { background: color-mix(in oklab, var(--rose) 75%, var(--ink)); }
+  .kind-group-health .kind-progress-bar, .kind-group-trip .kind-progress-bar {
+    background: color-mix(in oklab, var(--skyblue) 75%, var(--ink));
+  }
+  .kind-group-pct {
+    font-family: var(--font-sans); font-size: 0.8125rem; font-weight: 700;
+    color: color-mix(in oklab, var(--ink) 58%, transparent); font-variant-numeric: tabular-nums;
+  }
+  .kind-chevron {
+    width: 18px; height: 18px; color: color-mix(in oklab, var(--ink) 45%, transparent);
+    transition: transform 0.28s ease;
+  }
+  .kind-chevron-open { transform: rotate(180deg); }
+  .kind-group-body {
+    display: grid; gap: 8px 14px; padding: 0 14px 16px;
+    grid-template-columns: minmax(0, 1fr);
+    animation: kind-body-in 0.32s ease both;
+  }
+  @media (min-width: 640px) {
+    .kind-group-body { grid-template-columns: minmax(0, 1fr) 140px; align-items: end; }
+  }
+  @keyframes kind-body-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+  }
+  .kind-group-art {
+    justify-self: end; width: min(140px, 42vw); margin-top: 4px;
+  }
+  .kind-group-art > svg { display: block; width: 100%; height: auto; }
+  .kind-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .kind-row {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: start;
+    padding: 10px 12px; border-radius: 18px;
+    background: color-mix(in oklab, var(--cream) 55%, white);
+    border: 1px solid color-mix(in oklab, var(--line) 45%, transparent);
+    transition: opacity 0.25s ease, transform 0.2s ease, background 0.25s ease;
+  }
+  .kind-row-done { opacity: 0.72; background: color-mix(in oklab, var(--cream) 35%, white); }
+  .kind-check { margin-top: 2px; transition: transform 0.18s ease; }
+  .kind-check:checked { transform: scale(1.06); }
+  .kind-dot {
+    width: 18px; height: 18px; margin-top: 4px; border-radius: 999px;
+    border: 2px solid color-mix(in oklab, var(--ink) 28%, transparent);
+    background: transparent;
+  }
+  .kind-dot-done {
+    border-color: color-mix(in oklab, var(--chartreuse) 40%, var(--ink));
+    background: color-mix(in oklab, var(--chartreuse) 70%, white);
+  }
+  .kind-row-copy { display: grid; gap: 4px; }
+  .kind-time-pill {
+    display: inline-flex; align-items: center; width: fit-content;
+    border-radius: 999px; padding: 3px 9px;
+    font-family: var(--font-sans); font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.02em; font-variant-numeric: tabular-nums;
+    background: color-mix(in oklab, var(--lilac) 22%, white);
+    color: color-mix(in oklab, var(--ink) 72%, transparent);
+  }
+  .kind-time-pill-soft {
+    background: color-mix(in oklab, var(--ink) 6%, white);
+  }
+  .kind-time-pill-alert {
+    background: color-mix(in oklab, var(--rose) 28%, white);
+    color: color-mix(in oklab, var(--ink) 80%, var(--rose));
+  }
+  .kind-row-title {
+    margin: 0; font-family: var(--font-display); font-size: 1.02rem; font-weight: 600;
+    line-height: 1.35; letter-spacing: -0.015em; color: var(--ink); overflow-wrap: anywhere;
+  }
+  .kind-row-sub {
+    margin: 0; font-family: var(--font-sans); font-size: 0.78rem; font-weight: 500;
+    color: color-mix(in oklab, var(--ink) 52%, transparent); overflow-wrap: anywhere;
+  }
+  .kind-row-edit {
+    align-self: center; border: 0; background: transparent; cursor: pointer;
+    font-size: 0.75rem; font-weight: 700; color: color-mix(in oklab, var(--ink) 48%, transparent);
+    text-decoration: underline; text-underline-offset: 3px; padding: 6px 2px;
+  }
+  .kind-empty, .kind-done {
+    border-radius: 28px; padding: 22px 18px; text-align: center;
+    background: color-mix(in oklab, var(--card) 90%, var(--cream));
+  }
+  .kind-empty { border: 1px solid color-mix(in oklab, var(--line) 60%, transparent); }
+  .kind-done {
+    border: 1.5px dashed color-mix(in oklab, var(--ink) 18%, transparent);
+  }
+  .kind-empty-title, .kind-done-title {
+    margin: 0; font-family: var(--font-display); font-size: 1.2rem; font-weight: 600;
+  }
+  .kind-empty-text, .kind-done-text {
+    margin: 6px 0 14px; font-size: 0.92rem; font-weight: 500;
+    color: color-mix(in oklab, var(--ink) 58%, transparent);
+  }
+  .kind-done-icon {
+    width: 28px; height: 28px; margin: 0 auto 8px; color: color-mix(in oklab, var(--ink) 55%, transparent);
+  }
+  .kind-care { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .kind-care-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    border-radius: 999px; border: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
+    background: color-mix(in oklab, var(--cream) 70%, white); color: var(--ink);
+    padding: 9px 14px; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+    transition: transform 0.18s ease, background 0.18s ease;
+  }
+  .kind-care-btn:hover { transform: translateY(-1px); background: white; }
+  @media (prefers-reduced-motion: reduce) {
+    .kind-group, .kind-progress-bar, .kind-chevron, .kind-check, .kind-care-btn, .kind-group-body {
+      transition: none !important; animation: none !important;
+    }
+  }
   .day-pulse {
     display: grid; gap: 12px;
     grid-template-columns: repeat(3, minmax(0, 1fr));

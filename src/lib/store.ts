@@ -563,6 +563,22 @@ export function buildDemo(today: string): Omit<Data, "settings" | "kids"> {
         demo: true,
       },
       { id: "demo-t3", title: "Пример: оплатить кружок", done: false, createdAt: 0, demo: true },
+      {
+        id: "demo-t4",
+        title: "Пример: домашнее по математике",
+        done: true,
+        due: today,
+        createdAt: 0,
+        demo: true,
+      },
+      {
+        id: "demo-t5",
+        title: "Пример: вечер с семьёй",
+        done: false,
+        due: today,
+        createdAt: 0,
+        demo: true,
+      },
     ],
     events: [
       {
@@ -580,6 +596,16 @@ export function buildDemo(today: string): Omit<Data, "settings" | "kids"> {
         date: today,
         start: "16:00",
         end: "16:30",
+        place: "Школа",
+        demo: true,
+      },
+      {
+        id: "demo-e4",
+        title: "Пример: бассейн",
+        date: today,
+        start: "18:00",
+        end: "19:00",
+        place: "Спорткомплекс",
         demo: true,
       },
       {
