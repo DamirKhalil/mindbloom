@@ -201,30 +201,46 @@
     box-shadow: inset 5px 0 0 var(--event-accent, var(--lilac)), 0 14px 32px oklch(0.2 0.07 275 / 0.1);
   }
   .mb-card-enter { animation: mb-card-in 0.45s ease both; }
-  .event-card-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
-  .event-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; font-size: 0.9375rem; font-weight: 600; line-height: 1.5; color: var(--ink); }
-  .event-card-account { max-width: 100%; overflow-wrap: anywhere; border-radius: 999px; background: color-mix(in oklab, var(--cream) 78%, transparent); padding: 2px 10px; font-weight: 700; font-size: 0.875rem; }
+  .event-card-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; }
+  .event-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; font-size: 0.875rem; font-weight: 500; line-height: 1.5; color: color-mix(in oklab, var(--ink) 62%, transparent); }
+  .event-card-account { max-width: 100%; overflow-wrap: anywhere; border-radius: 999px; background: color-mix(in oklab, var(--cream) 82%, transparent); padding: 1px 9px; font-weight: 600; font-size: 0.8125rem; color: color-mix(in oklab, var(--ink) 70%, transparent); }
   .event-card-category {
     display: inline-flex; align-items: center; border-radius: 999px;
-    background: var(--ink); color: var(--cream); padding: 4px 10px;
-    font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.01em;
+    background: color-mix(in oklab, var(--ink) 88%, transparent); color: var(--cream); padding: 3px 9px;
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em;
   }
   .event-card-edit { background: color-mix(in oklab, var(--cream) 55%, transparent); }
-  .event-card-body { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 12px; }
-  /* Mid size: readable (not tiny), less shouty than the old 2rem times */
-  .event-card-time { grid-area: time; display: flex; flex-wrap: wrap; flex: 1 1 auto; min-width: min-content; font-size: 1.625rem; font-weight: 800; line-height: 1.25; color: var(--ink); }
+  .event-card-body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 14px; margin-top: 10px; }
+  .event-card-copy { grid-area: copy; display: grid; gap: 4px; flex: 1 1 12rem; min-width: 0; }
+  /* Compact time as a neat label above the title — not a billboard */
+  .event-card-time {
+    grid-area: time; display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0;
+    font-size: 0.9375rem; font-weight: 700; line-height: 1.35;
+    letter-spacing: 0.02em; color: color-mix(in oklab, var(--ink) 78%, transparent);
+    font-variant-numeric: tabular-nums;
+  }
   .event-card-clock { white-space: nowrap; }
-  .event-card-title { grid-area: title; flex-basis: 100%; max-width: 34ch; min-width: 0; margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
-  .event-card-place { grid-area: place; flex-basis: 100%; min-width: 0; margin: 0; font-size: 0.9375rem; line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
-  .event-card .event-card-art { grid-area: art; flex: 0 0 112px; width: 112px; max-width: 100%; margin-left: auto; aspect-ratio: 184 / 116; justify-self: end; }
+  /* Title is the soft focus: medium size, friendly weight */
+  .event-card-title {
+    grid-area: title; min-width: 0; margin: 0; max-width: 36ch;
+    font-size: 1.0625rem; font-weight: 600; line-height: 1.45;
+    letter-spacing: -0.01em; color: var(--ink); overflow-wrap: anywhere;
+  }
+  .event-card-place {
+    grid-area: place; min-width: 0; margin: 0;
+    font-size: 0.875rem; font-weight: 500; line-height: 1.5;
+    color: color-mix(in oklab, var(--ink) 58%, transparent); overflow-wrap: anywhere;
+  }
+  .event-card .event-card-art { grid-area: art; flex: 0 0 104px; width: 104px; max-width: 100%; margin-left: auto; aspect-ratio: 184 / 116; justify-self: end; }
   .event-card-art > svg { display: block; width: 100%; height: auto; }
   @container (min-width: 460px) {
-    .event-card-body { display: grid; grid-template-columns: minmax(0, 1fr) 140px; grid-template-areas: "time art" "title art" "place art"; gap: 8px 20px; }
-    .event-card-time { font-size: 1.75rem; }
-    .event-card-title { font-size: 1.1875rem; }
-    .event-card .event-card-art { width: 140px; align-self: center; }
+    .event-card-body { display: grid; grid-template-columns: minmax(0, 1fr) 132px; grid-template-areas: "copy art"; gap: 8px 18px; align-items: center; }
+    .event-card-copy { grid-area: copy; }
+    .event-card-time { font-size: 1rem; }
+    .event-card-title { font-size: 1.125rem; font-weight: 600; }
+    .event-card .event-card-art { width: 132px; }
   }
-  @media (min-width: 768px) { .event-card { padding: 20px 20px 20px 22px; } }
+  @media (min-width: 768px) { .event-card { padding: 18px 18px 18px 20px; } }
   .event-eyes { transform-box: fill-box; transform-origin: center; animation: mb-blink 7s infinite; animation-play-state: paused; }
   .event-laptop { animation: event-screen 5s ease-in-out infinite; animation-play-state: paused; }
   .event-card-art svg[data-motion="running"] { animation: mb-hero-bob 3.6s ease-in-out infinite; }

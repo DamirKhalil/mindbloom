@@ -27,10 +27,23 @@ export function EventCard({ e, featured = false, index = 0 }: { e: DayEvent; fea
         {editable && localId && <Button variant="ghost" size="icon" className="event-card-edit h-11 w-11 shrink-0 rounded-full" title="Изменить событие" aria-label={`${time}, ${e.title}, изменить`} onClick={() => open({ kind: "event", id: localId })}><Pencil aria-hidden="true" /></Button>}
       </div>
       <div className="event-card-body">
-        <time className="event-card-time" data-testid="event-time">{e.start ? <><span className="event-card-clock">{e.start}</span>{e.end && <span className="event-card-clock">–{e.end}</span>}</> : "Весь день"}</time>
-        <div className="event-card-art"><EventArt kind={kind} /></div>
-        <h3 className="event-card-title">{e.title}</h3>
-        {e.place && <p className="event-card-place">{e.place}</p>}
+        <div className="event-card-copy">
+          <time className="event-card-time" data-testid="event-time">
+            {e.start ? (
+              <>
+                <span className="event-card-clock">{e.start}</span>
+                {e.end && <span className="event-card-clock">–{e.end}</span>}
+              </>
+            ) : (
+              "Весь день"
+            )}
+          </time>
+          <h3 className="event-card-title">{e.title}</h3>
+          {e.place && <p className="event-card-place">{e.place}</p>}
+        </div>
+        <div className="event-card-art">
+          <EventArt kind={kind} />
+        </div>
       </div>
     </>
   );

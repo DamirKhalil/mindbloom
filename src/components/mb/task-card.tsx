@@ -59,7 +59,10 @@ export function TaskCard({ task, today, index = 0 }: { task: Task; today: string
             disabled={task.demo}
             onChange={(e) => upsert("tasks", { ...task, done: e.target.checked })}
           />
-          <label htmlFor={cbId} className="min-w-0 cursor-pointer">
+          <label htmlFor={cbId} className="event-card-copy min-w-0 cursor-pointer">
+            <span className="event-card-place">
+              {task.done ? "Выполнено" : dueToday ? "На сегодня" : "Дело"}
+            </span>
             <span
               className={cn(
                 "event-card-title block",
@@ -68,9 +71,6 @@ export function TaskCard({ task, today, index = 0 }: { task: Task; today: string
               style={{ flexBasis: "auto", maxWidth: "none" }}
             >
               {task.title}
-            </span>
-            <span className="mt-1 block text-[14px] font-semibold text-muted-foreground">
-              {task.done ? "Выполнено" : dueToday ? "На сегодня" : "Дело"}
             </span>
           </label>
         </div>
