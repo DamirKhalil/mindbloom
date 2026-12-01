@@ -8,10 +8,8 @@ vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: { co
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signInWithPassword: mocks.password, signUp: mocks.signup } } }));
 vi.mock("@/lib/social-auth", () => ({
   LOVABLE_APP_ORIGIN: "https://mindbloom-elena.lovable.app",
-  onCursorAppsHost: () => false,
   signInWithSocial: mocks.social,
 }));
-vi.mock("@lovable.dev/cloud-auth-js/react", () => ({ LovableMark: () => null }));
 import "@/routes/auth";
 const original = window.location;
 beforeEach(() => {
@@ -29,7 +27,7 @@ it("registration preserves the full consent return in its confirmation link", as
   fireEvent.click(screen.getByRole("button", { name: "Нет аккаунта? Создать" })); fill(); fireEvent.click(screen.getByRole("button", { name: "Зарегистрироваться" }));
   await waitFor(() => expect(mocks.signup).toHaveBeenCalledWith({ email: "test@example.com", password: "test-only-password", options: { emailRedirectTo: "https://mindbloom-elena.lovable.app" + next } }));
 });
-it.each(["Google", "Lovable"])("%s sign-in preserves the same consent return", async provider => {
-  fireEvent.click(screen.getByRole("button", { name: "Продолжить с " + provider }));
-  await waitFor(() => expect(mocks.social).toHaveBeenCalledWith(provider.toLowerCase(), next));
+it("Google sign-in preserves the same consent return", async () => {
+  fireEvent.click(screen.getByRole("button", { name: "Продолжить с Google" }));
+  await waitFor(() => expect(mocks.social).toHaveBeenCalledWith("google", next));
 });

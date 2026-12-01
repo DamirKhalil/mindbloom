@@ -1,12 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/head";
 import { SproutFace } from "@/components/mb/sprout";
 import { oauthReturnPath } from "@/lib/oauth-return-path";
-import { onCursorAppsHost, signInWithSocial } from "@/lib/social-auth";
+import { signInWithSocial } from "@/lib/social-auth";
 
 export const Route = createFileRoute("/auth")({
   head: () => pageHead("Вход", "Вход в личный кабинет MindBloom."),
@@ -22,10 +21,8 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
-  const [hideLovable, setHideLovable] = useState(false);
 
   useEffect(() => {
-    setHideLovable(onCursorAppsHost());
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) window.location.replace(next);
     });
@@ -125,15 +122,6 @@ function AuthPage() {
                   </svg>
                   Продолжить с Google
                 </button>
-                {!hideLovable && (
-                  <button
-                    type="button"
-                    onClick={() => social("lovable")}
-                    className="mb-btn w-full border border-line bg-card"
-                  >
-                    <LovableMark className="h-[18px] w-[18px]" /> Продолжить с Lovable
-                  </button>
-                )}
               </div>
 
               <p className="mb-auth-divider">или по почте</p>
