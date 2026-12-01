@@ -485,21 +485,163 @@
   .mb-auth-divider::before, .mb-auth-divider::after {
     content: ""; height: 1px; background: var(--line);
   }
-  .mb-mail-row {
-    border: 1px solid color-mix(in oklab, var(--line) 80%, transparent);
-    border-radius: 20px; background: color-mix(in oklab, var(--milk) 70%, white);
-    padding: 0.95rem 1rem; transition: border-color 0.15s ease, background-color 0.15s ease;
-  }
-  .mb-mail-row[data-unread="true"] {
-    background: white;
-    box-shadow: inset 3px 0 0 var(--chartreuse);
-  }
   .mb-mail-body {
     margin-top: 0.85rem; max-height: 60vh; overflow: auto;
     border-radius: 16px; background: var(--paper);
     border: 1px solid var(--line); padding: 1rem 1.05rem;
     white-space: pre-wrap; overflow-wrap: anywhere;
     font-family: inherit; font-size: 0.96875rem; line-height: 1.55; color: var(--ink);
+  }
+
+  /* Mail board — reference layout */
+  .mail-page { display: grid; gap: 1rem; }
+  .mail-board { display: grid; gap: 1rem; }
+  .mail-hero {
+    display: grid; gap: 0.75rem; align-items: end;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 720px) {
+    .mail-hero { grid-template-columns: minmax(0, 1fr) min(240px, 34%); }
+  }
+  .mail-hero-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .mail-hero-title {
+    margin: 0; font-family: var(--font-sans); font-size: clamp(2rem, 5vw, 2.75rem);
+    font-weight: 800; letter-spacing: -0.03em; line-height: 1;
+  }
+  .mail-count-pill {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 2.1rem; height: 1.7rem; padding: 0 0.65rem; border-radius: 999px;
+    background: var(--chartreuse); color: var(--ink); font-size: 0.85rem; font-weight: 800;
+  }
+  .mail-hero-sub {
+    margin: 0.45rem 0 0; color: color-mix(in oklab, var(--ink) 55%, transparent);
+    font-size: 0.98rem; font-weight: 500;
+  }
+  .mail-hero-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0.85rem; align-items: center; }
+  .mail-icon-btn {
+    width: 42px; height: 42px; border-radius: 999px; border: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
+    background: color-mix(in oklab, var(--card) 88%, white); color: var(--ink);
+    display: grid; place-items: center; cursor: pointer;
+    box-shadow: 0 6px 14px oklch(0.2 0.07 275 / 0.05);
+  }
+  .mail-icon-btn[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
+  .mail-hero-art { width: min(240px, 70vw); justify-self: end; margin-top: -0.5rem; }
+  .mail-search, .mail-accounts { display: grid; gap: 0.5rem; }
+  .mail-filters {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(118px, 148px);
+    gap: 10px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x mandatory;
+  }
+  .mail-filter {
+    scroll-snap-align: start; display: grid; gap: 10px; justify-items: start; align-content: start;
+    min-height: 118px; padding: 14px 12px; border-radius: 22px; text-align: left; cursor: pointer;
+    border: 1px solid color-mix(in oklab, var(--line) 55%, transparent);
+    background: color-mix(in oklab, var(--card) 92%, var(--cream)); color: var(--ink);
+    box-shadow: 0 8px 18px oklch(0.2 0.07 275 / 0.04);
+    transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+  }
+  .mail-filter:hover { transform: translateY(-2px); }
+  .mail-filter-active {
+    background: var(--ink); color: var(--cream); border-color: transparent;
+  }
+  .mail-filter-label { font-size: 0.92rem; font-weight: 700; line-height: 1.2; }
+  .mail-filter-count {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 1.7rem; height: 1.45rem; padding: 0 0.45rem; border-radius: 999px;
+    background: var(--chartreuse); color: var(--ink); font-size: 0.75rem; font-weight: 800;
+  }
+  .mail-filter-active .mail-filter-count { background: white; }
+  .mail-filter-reply { color: color-mix(in oklab, var(--rose) 55%, var(--ink)); }
+  .mail-filter-action { color: color-mix(in oklab, var(--apricot) 60%, var(--ink)); }
+  .mail-filter-calendar { color: color-mix(in oklab, var(--skyblue) 55%, var(--ink)); }
+  .mail-filter-news { color: var(--ink); }
+  .mail-filter-active.mail-filter-reply,
+  .mail-filter-active.mail-filter-action,
+  .mail-filter-active.mail-filter-calendar,
+  .mail-filter-active.mail-filter-news { color: var(--cream); }
+  .mail-section-head { margin-top: 0.35rem; }
+  .mail-section-title {
+    margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em;
+  }
+  .mail-section-mark {
+    background-image: linear-gradient(transparent 62%, color-mix(in oklab, var(--chartreuse) 75%, transparent) 62%);
+  }
+  .mail-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .mail-card {
+    border-radius: 28px; padding: 16px; background: color-mix(in oklab, var(--card) 94%, white);
+    border: 1px solid color-mix(in oklab, var(--line) 50%, transparent);
+    box-shadow: 0 10px 24px oklch(0.2 0.07 275 / 0.05);
+    animation: mb-card-in 0.4s ease both;
+  }
+  .mail-card-reply { box-shadow: inset 5px 0 0 color-mix(in oklab, var(--rose) 70%, white), 0 10px 24px oklch(0.2 0.07 275 / 0.05); }
+  .mail-card-action { box-shadow: inset 5px 0 0 color-mix(in oklab, var(--apricot) 75%, white), 0 10px 24px oklch(0.2 0.07 275 / 0.05); }
+  .mail-card-calendar { box-shadow: inset 5px 0 0 color-mix(in oklab, var(--skyblue) 75%, white), 0 10px 24px oklch(0.2 0.07 275 / 0.05); }
+  .mail-card-news { box-shadow: inset 5px 0 0 color-mix(in oklab, var(--lilac) 70%, white), 0 10px 24px oklch(0.2 0.07 275 / 0.05); }
+  .mail-card-unread { background: white; }
+  .mail-card-top { display: flex; flex-wrap: wrap; gap: 8px 12px; justify-content: space-between; align-items: start; }
+  .mail-card-meta { display: flex; gap: 10px; align-items: center; min-width: 0; }
+  .mail-avatar {
+    width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center;
+    background: color-mix(in oklab, var(--ink) 8%, white); font-weight: 800; font-size: 0.85rem;
+  }
+  .mail-card-from {
+    margin: 0; font-size: 0.82rem; font-weight: 600;
+    color: color-mix(in oklab, var(--ink) 62%, transparent); overflow-wrap: anywhere;
+  }
+  .mail-dot { margin: 0 0.3rem; opacity: 0.55; }
+  .mail-card-tags { display: flex; align-items: center; gap: 8px; }
+  .mail-kind-pill {
+    display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 10px;
+    font-size: 0.72rem; font-weight: 700;
+  }
+  .mail-kind-reply { background: color-mix(in oklab, var(--rose) 28%, white); color: color-mix(in oklab, var(--ink) 75%, var(--rose)); }
+  .mail-kind-action { background: color-mix(in oklab, var(--apricot) 30%, white); color: color-mix(in oklab, var(--ink) 75%, var(--apricot)); }
+  .mail-kind-calendar { background: color-mix(in oklab, var(--skyblue) 28%, white); color: color-mix(in oklab, var(--ink) 75%, var(--skyblue)); }
+  .mail-kind-news { background: color-mix(in oklab, var(--lilac) 26%, white); color: color-mix(in oklab, var(--ink) 75%, var(--lilac)); }
+  .mail-kind-other { background: color-mix(in oklab, var(--ink) 8%, white); color: color-mix(in oklab, var(--ink) 65%, transparent); }
+  .mail-star {
+    width: 34px; height: 34px; border-radius: 999px; border: 0; background: transparent;
+    color: color-mix(in oklab, var(--ink) 35%, transparent); display: grid; place-items: center; cursor: pointer;
+  }
+  .mail-star-on { color: var(--apricot); }
+  .mail-card-body {
+    display: grid; gap: 10px; margin-top: 10px;
+    grid-template-columns: minmax(0, 1fr) auto; align-items: start;
+  }
+  .mail-card-subject {
+    margin: 0; font-family: var(--font-display); font-size: 1.08rem; font-weight: 600;
+    line-height: 1.3; letter-spacing: -0.015em; overflow-wrap: anywhere;
+  }
+  .mail-card-snippet {
+    margin: 6px 0 0; font-size: 0.9rem; line-height: 1.45;
+    color: color-mix(in oklab, var(--ink) 55%, transparent);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .mail-card-art { width: 88px; height: auto; }
+  .mail-card-actions {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px;
+  }
+  .mail-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    border-radius: 999px; border: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
+    background: white; color: var(--ink); padding: 9px 14px;
+    font-size: 0.85rem; font-weight: 700; cursor: pointer; text-decoration: none;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .mail-btn:hover { transform: translateY(-1px); }
+  .mail-btn-primary {
+    background: var(--ink); color: var(--cream); border-color: transparent;
+  }
+  .mail-more {
+    margin-left: auto; width: 38px; height: 38px; border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
+    background: white; display: grid; place-items: center; cursor: pointer; color: var(--ink);
+  }
+  .mail-empty {
+    margin: 0; padding: 1.25rem; border-radius: 24px; border: 1.5px dashed color-mix(in oklab, var(--ink) 16%, transparent);
+    font-weight: 600; color: color-mix(in oklab, var(--ink) 60%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mail-filter, .mail-btn, .mail-card { transition: none !important; animation: none !important; }
   }
   .mb-check {
     appearance: none; flex-shrink: 0; width: 30px; height: 30px; border: 1.5px solid var(--plum);

@@ -1,11 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Peeker } from "@/components/mb/peeker";
 import { pageHead } from "@/lib/head";
-import { PageHeader } from "@/components/mb/ui";
 import { GoogleMailList, useSynced } from "@/components/mb/google-data";
 
 export const Route = createFileRoute("/_authenticated/mail")({
-  head: () => pageHead("Почта", "Последние письма из подключённого Gmail."),
+  head: () => pageHead("Почта", "Письма, новости и задачи в одном месте."),
   component: MailPage,
 });
 
@@ -13,14 +12,13 @@ function MailPage() {
   const q = useSynced();
   const linked = q.data?.status.some((s) => s.connector_id === "google_mail" && s.status !== "disconnected");
   return (
-    <div>
-      <PageHeader kicker="Письма" title="Почта" />
+    <div className="mail-page">
       <GoogleMailList />
       {q.isSuccess && !linked && (
-        <section className="grid overflow-hidden rounded-[32px] border border-line bg-card md:grid-cols-[minmax(0,1fr)_44%]">
+        <section className="mail-offline grid overflow-hidden rounded-[32px] border border-line bg-card md:grid-cols-[minmax(0,1fr)_44%]">
           <div className="min-w-0 p-6 md:p-12">
             <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Письма</p>
-            <h2 className="mb-display mt-2 text-[30px] md:text-[42px]">Почта пока не подключена</h2>
+            <h1 className="mb-display mt-2 text-[30px] md:text-[42px]">Почта пока не подключена</h1>
             <p className="mt-4 max-w-prose text-lg leading-relaxed">
               Здесь нет писем: ваш Gmail ещё не подключён, поэтому кабинет ничего не показывает и ничего не читает.
             </p>
