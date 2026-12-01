@@ -10,6 +10,10 @@ const item = z.object({
   start: hm.optional(),
   end: hm.optional(),
 });
+const club = item.extend({
+  day: z.enum(DAYS),
+  pauseOnSchoolHoliday: z.boolean().optional(),
+});
 const dayMap = z.object(
   Object.fromEntries(DAYS.map((d) => [d, z.array(item).max(20).optional()])) as Record<
     Day,
@@ -27,10 +31,7 @@ export const kidsSchema = z.object({
           .refine((w) => w.end > w.start, "Окончание школы должно быть позже начала")
           .default({ start: "09:00", end: "16:45" }),
         lessons: dayMap.default({}),
-        clubs: z
-          .array(item.extend({ day: z.enum(DAYS) }))
-          .max(40)
-          .default([]),
+        clubs: z.array(club).max(40).default([]),
         kit: z
           .object({
             sport: z.array(z.enum(DAYS)).default([]),
@@ -66,7 +67,7 @@ export type ChildDay = {
   name: string;
   school: { start: string; end: string } | null;
   lessons: { title: string; start?: string | undefined; end?: string | undefined }[];
-  clubs: { title: string; start?: string | undefined; end?: string | undefined }[];
+  clubs: z.infer<typeof club>[];
   sport: boolean;
   swim: boolean;
   notes: string[];
@@ -83,14 +84,28 @@ export function childrenOn(kids: Kids, date: string, holiday: string | null): Ch
     const ex = kids.exceptions.filter((e) => e.date === date && (!e.child || e.child === c.name));
     const noLessons = !!holiday || ex.some((e) => e.noLessons);
     const lessons = noLessons ? [] : [...(c.lessons[d] ?? [])];
-    const clubs = ex.some((e) => e.noClubs) ? [] : c.clubs.filter((x) => x.day === d).sort(byTime);
+    const clubs = ex.some((e) => e.noClubs)
+      ? []
+      : c.clubs.filter((x) => x.day === d && !(noLessons && x.pauseOnSchoolHoliday)).sort(byTime);
+    // Older schedules may record swimming only as a kit day.
+    if (
+      !noLessons &&
+      c.kit.swim.includes(d) &&
+      !lessons.some((l) => SWIM.test(l.title)) &&
+      !clubs.some((c) => SWIM.test(c.title))
+    ) {
+      lessons.push({ title: "Плавание" });
+    }
     const all = [...lessons, ...clubs].map((x) => x.title).join(" ");
     return {
       name: c.name,
       lessons,
       clubs,
       holiday,
-      school: lessons.length && !["sat", "sun"].includes(d) ? c.school : null,
+      school:
+        (c.lessons[d]?.length ?? 0) > 0 && !noLessons && !["sat", "sun"].includes(d)
+          ? c.school
+          : null,
       // Manual kit days belong to school lessons, so a cancelled school day drops them; remaining sport/swim items still count.
       sport: (!noLessons && c.kit.sport.includes(d)) || SPORT.test(all),
       swim: (!noLessons && c.kit.swim.includes(d)) || SWIM.test(all),

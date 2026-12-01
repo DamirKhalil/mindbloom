@@ -106,7 +106,9 @@ export function KidsEditor() {
             (rows ?? []).filter((r) => r.title.trim()).map(clean),
           ]),
         ),
-        clubs: c.clubs.filter((r) => r.title.trim()).map((r) => ({ day: r.day, ...clean(r) })),
+        clubs: c.clubs
+          .filter((r) => r.title.trim())
+          .map((r) => ({ ...clean(r), day: r.day, pauseOnSchoolHoliday: r.pauseOnSchoolHoliday })),
       })),
       exceptions: k.exceptions.filter((e) => e.date),
     };
@@ -199,8 +201,8 @@ export function KidsEditor() {
         Отмена
       </button>
       <p>
-        Уроки и кружки по дням недели. Школьные каникулы ведутся отдельно в «Школьных выходных» —
-        они скрывают уроки, но не кружки.
+        Уроки и кружки повторяются каждую неделю. Для каждого кружка можно указать, отменяется ли он
+        в школьные выходные.
       </p>
       {k.children.length === 0 && (
         <p className="rounded-2xl bg-paper p-3">Пока нет ни одного ребёнка. Добавьте первого.</p>
@@ -306,18 +308,37 @@ export function KidsEditor() {
               <p className="font-bold">Кружки · {DAY_RU[day]}</p>
               {c.clubs.map((r, j) =>
                 r.day !== day ? null : (
-                  <TimeRow
-                    key={j}
-                    label="Кружок"
-                    r={r}
-                    onChange={(nr) =>
-                      setChild(i, {
-                        ...c,
-                        clubs: c.clubs.map((x, q) => (q === j ? { ...nr, day } : x)),
-                      })
-                    }
-                    onRemove={() => setChild(i, { ...c, clubs: c.clubs.filter((_, q) => q !== j) })}
-                  />
+                  <div key={j} className="grid gap-2">
+                    <TimeRow
+                      label="Кружок"
+                      r={r}
+                      onChange={(nr) =>
+                        setChild(i, {
+                          ...c,
+                          clubs: c.clubs.map((x, q) => (q === j ? { ...x, ...nr, day } : x)),
+                        })
+                      }
+                      onRemove={() =>
+                        setChild(i, { ...c, clubs: c.clubs.filter((_, q) => q !== j) })
+                      }
+                    />
+                    <label className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        className="h-5 w-5 shrink-0"
+                        checked={r.pauseOnSchoolHoliday ?? false}
+                        onChange={(e) =>
+                          setChild(i, {
+                            ...c,
+                            clubs: c.clubs.map((x, q) =>
+                              q === j ? { ...x, pauseOnSchoolHoliday: e.target.checked } : x,
+                            ),
+                          })
+                        }
+                      />
+                      Отменяется в школьные выходные
+                    </label>
+                  </div>
                 ),
               )}
               <button
@@ -347,7 +368,7 @@ export function KidsEditor() {
                       })
                     }
                   />
-                  {kind === "sport" ? "Спортивная форма" : "Вещи для плавания"} в {DAY_RU[day]}
+                  {kind === "sport" ? "Спортивная форма" : "Плавание"} в {DAY_RU[day]}
                 </label>
               ))}
             </div>

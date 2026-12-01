@@ -1,5 +1,7 @@
-import { BookOpen, Clock3, Dumbbell, Waves } from "lucide-react";
+import { Bell, BookOpen, Clock3, Dumbbell } from "lucide-react";
 import type { ChildDay } from "@/lib/kids";
+import { EventArt } from "./event-art";
+import { eventKind } from "@/lib/event-kind";
 import { Peeker } from "./peeker";
 
 export function ChildPlan({ child, index = 0 }: { child: ChildDay; index?: number }) {
@@ -40,45 +42,46 @@ export function ChildPlan({ child, index = 0 }: { child: ChildDay; index?: numbe
           </ol>
         ) : (
           <p className="text-[15px] text-muted-foreground">
-            {child.holiday ? `Каникулы · ${child.holiday}` : "Уроков нет"}
+            {child.holiday ? `${child.holiday} · школьных занятий нет` : "Уроков нет"}
           </p>
         )}
       </div>
       <div className="border-t border-line pt-3">
-        <h4 className="mb-2 text-[15px] font-bold">Кружки и занятия</h4>
+        <h4 className="mb-2 flex items-center gap-2 text-[15px] font-bold">
+          <Bell className="h-4 w-4" aria-hidden="true" />
+          Кружки и занятия
+        </h4>
         {child.clubs.length ? (
           <ul className="grid gap-2">
             {child.clubs.map((c, i) => (
-              <li key={i} className="flex items-start gap-3 rounded-lg bg-teal/10 p-3 text-[15px]">
-                {c.start && (
-                  <span className="flex shrink-0 items-center gap-1 font-bold">
-                    <Clock3 className="h-4 w-4" />
-                    {c.start}
-                    {c.end ? `–${c.end}` : ""}
-                  </span>
-                )}
-                <span className="min-w-0 break-words">{c.title}</span>
+              <li
+                key={i}
+                className="flex items-center justify-between gap-3 rounded-lg bg-teal/10 p-3 text-[15px]"
+              >
+                <div className="grid min-w-0 gap-1">
+                  {c.start && (
+                    <span className="flex shrink-0 items-center gap-1 font-bold">
+                      <Clock3 className="h-4 w-4" />
+                      {c.start}
+                      {c.end ? `–${c.end}` : ""}
+                    </span>
+                  )}
+                  <span className="min-w-0 break-words font-semibold">{c.title}</span>
+                </div>
+                <div className="h-12 w-12 shrink-0" aria-hidden="true">
+                  <EventArt kind={eventKind(c.title)} />
+                </div>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-[15px] text-muted-foreground">Свободный вечер</p>
+          <p className="text-[15px] text-muted-foreground">Занятий нет</p>
         )}
       </div>
-      {(child.sport || child.swim) && (
-        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-t border-line pt-3 text-[14px] font-semibold">
-          {child.sport && (
-            <span className="flex items-center gap-2">
-              <Dumbbell className="h-4 w-4" />
-              Спортивная форма
-            </span>
-          )}
-          {child.swim && (
-            <span className="flex items-center gap-2">
-              <Waves className="h-4 w-4" />
-              Для плавания
-            </span>
-          )}
+      {child.sport && (
+        <div className="mt-3 flex items-center gap-2 border-t border-line pt-3 text-[14px] font-semibold">
+          <Dumbbell className="h-4 w-4" aria-hidden="true" />
+          Спортивная форма
         </div>
       )}
       {child.notes.map((n, i) => (

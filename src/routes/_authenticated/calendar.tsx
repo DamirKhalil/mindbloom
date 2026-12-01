@@ -7,6 +7,8 @@ import { WEEKDAYS, addDays, addMonths, formatLong, isValidKey, makeKey, monthGri
 import { ChatGptDictate } from "@/components/mb/chatgpt-dictate";
 import { PageHeader } from "@/components/mb/ui";
 import { useQuickAdd } from "@/components/mb/quick-add";
+import { childrenOn } from "@/lib/kids";
+import { KidsToday } from "@/components/mb/kids-today";
 import { EventCard } from "@/components/mb/event-card";
 import { useEvents } from "@/lib/use-events";
 import { AccountSwitch } from "@/components/mb/account-switch";
@@ -98,7 +100,9 @@ function CalendarPage() {
               {grid.map((k) => {
                 const inMonth = parseKey(k).m === m;
                 const evs = dayEvents(k);
-                const hol = dayHolidays(k).length > 0;
+                const holiday = dayHolidays(k)[0];
+                const activities = childrenOn(v.kids, k, holiday?.title ?? null)
+                  .reduce((count, child) => count + child.clubs.length, 0);
                 const isSel = k === selected;
                 const isToday = k === v.today;
                 return (
@@ -107,17 +111,18 @@ function CalendarPage() {
                     type="button"
                     onClick={() => go({ date: k })}
                     aria-pressed={isSel}
-                    aria-label={`${formatLong(k)}${isToday ? ", сегодня" : ""}${evs.length ? `, событий: ${evs.length}` : ""}${hol ? ", школьные выходные" : ""}`}
+                    aria-label={`${formatLong(k)}${isToday ? ", сегодня" : ""}${evs.length ? `, событий: ${evs.length}` : ""}${activities ? `, кружков: ${activities}` : ""}${holiday ? ", школьные выходные" : ""}`}
                     className={cn(
                       "relative flex h-auto min-w-0 min-h-[48px] flex-col items-start justify-start gap-0 rounded-lg border-2 p-0.5 text-left shadow-none md:min-h-[96px] md:p-2",
                       inMonth ? "border-ink/15" : "border-transparent text-muted-foreground/60",
-                      hol && "mb-stripes",
+                      holiday && "mb-stripes",
                       isSel && "border-transparent! bg-plum text-cream",
                     )}
                   >
                     <span className={cn("grid h-7 w-7 place-items-center rounded-full text-sm font-extrabold", isToday && "bg-apricot text-ink")}>{parseKey(k).d}</span>
                     <span className="cal-day-dots md:hidden" aria-hidden="true">
-                      {evs.slice(0, 3).map((e) => (
+                      {activities > 0 && <span className="cal-day-dot" style={{ background: "var(--teal)" }} />}
+                      {evs.slice(0, activities ? 2 : 3).map((e) => (
                         <span key={e.key} className="cal-day-dot" style={{ background: isSel ? "var(--chartreuse)" : DOT[eventKind(e.title)] }} />
                       ))}
                     </span>
@@ -125,6 +130,7 @@ function CalendarPage() {
                       {evs.slice(0, 2).map((e) => (
                         <span key={e.key} className="truncate rounded-md bg-ink px-1 text-[13px] font-bold text-milk">{e.title}</span>
                       ))}
+                      {activities > 0 && <span className="truncate rounded-md bg-teal/20 px-1 text-[13px] font-bold">Кружки: {activities}</span>}
                       {evs.length > 2 && <span className="text-[13px] font-bold">+{evs.length - 2}</span>}
                     </span>
                     {evs.length > 0 && <span className={cn("absolute bottom-1 right-1 hidden h-5 min-w-5 place-items-center rounded-full px-1 text-[12px] font-extrabold sm:grid md:hidden", isSel ? "bg-chartreuse text-ink" : "bg-apricot text-ink")} aria-hidden="true">{evs.length}</span>}
@@ -154,7 +160,7 @@ function CalendarPage() {
               <ol className="grid min-w-0 gap-3">{selEvents.map((e, i) => <li className="min-w-0" key={e.key}><EventCard e={e} index={i} /></li>)}</ol>
             ) : (
               <div className="py-2">
-                <p className="text-muted-foreground">{calConnected && (notLoaded || loading || error) ? "Записей MindBloom нет; события Google за этот день пока не загружены." : "В этот день ничего не запланировано."}</p>
+                <p className="text-muted-foreground">{calConnected && (notLoaded || loading || error) ? "Записей MindBloom нет; события Google за этот день пока не загружены." : "Других событий на этот день нет."}</p>
               </div>
             )}
           </div>
@@ -163,6 +169,7 @@ function CalendarPage() {
           </Button>}
         </section>
       </div>
+      {v.kids.children.length > 0 && <div className="mt-6"><KidsToday day={selected} /></div>}
       <div className="mt-6"><ChatGptDictate kind="event" /></div>
     </div>
   );
