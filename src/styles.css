@@ -174,41 +174,56 @@
 @layer components {
   .event-card {
     container-type: inline-size; display: block; width: 100%; max-width: 760px; min-width: 0; height: auto;
-    padding: 18px; border-radius: 28px; text-align: left; white-space: normal;
+    padding: 16px 16px 16px 18px; border-radius: 24px; text-align: left; white-space: normal;
     font-size: 1rem; font-weight: 400; letter-spacing: 0;
     border: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
-    box-shadow: 0 10px 28px oklch(0.2 0.07 275 / 0.06);
+    box-shadow: 0 8px 22px oklch(0.2 0.07 275 / 0.05);
     transition: transform 0.18s ease, box-shadow 0.18s ease;
   }
-  .event-card:hover { transform: translateY(-2px); box-shadow: 0 16px 34px oklch(0.2 0.07 275 / 0.1); }
+  .event-card-quiet {
+    background: color-mix(in oklab, var(--card) 92%, var(--cream));
+    box-shadow: inset 5px 0 0 var(--event-accent, var(--lilac));
+  }
+  .event-card-accent-study { --event-accent: var(--lilac); }
+  .event-card-accent-meeting { --event-accent: var(--apricot); }
+  .event-card-accent-trip { --event-accent: var(--skyblue); }
+  .event-card-accent-health { --event-accent: color-mix(in oklab, var(--skyblue) 55%, var(--cream)); }
+  .event-card-accent-sport { --event-accent: var(--chartreuse); }
+  .event-card-accent-family { --event-accent: var(--rose); }
+  .event-card-accent-other { --event-accent: color-mix(in oklab, var(--ink) 28%, var(--cream)); }
+  .event-card:hover { transform: translateY(-2px); box-shadow: 0 14px 28px oklch(0.2 0.07 275 / 0.09); }
+  .event-card-quiet:hover { box-shadow: inset 5px 0 0 var(--event-accent, var(--lilac)), 0 14px 28px oklch(0.2 0.07 275 / 0.09); }
   .event-card-featured {
-    box-shadow: 0 18px 40px oklch(0.2 0.07 275 / 0.12);
-    outline: 2px solid color-mix(in oklab, var(--ink) 12%, transparent);
+    box-shadow: 0 14px 32px oklch(0.2 0.07 275 / 0.1);
+    outline: 1px solid color-mix(in oklab, var(--ink) 10%, transparent);
+  }
+  .event-card-quiet.event-card-featured {
+    box-shadow: inset 5px 0 0 var(--event-accent, var(--lilac)), 0 14px 32px oklch(0.2 0.07 275 / 0.1);
   }
   .mb-card-enter { animation: mb-card-in 0.45s ease both; }
   .event-card-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
-  .event-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; font-size: 0.875rem; font-weight: 600; line-height: 1.5; }
-  .event-card-account { max-width: 100%; overflow-wrap: anywhere; border-radius: 999px; background: color-mix(in oklab, var(--card) 78%, transparent); padding: 2px 10px; font-weight: 700; }
+  .event-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; font-size: 0.875rem; font-weight: 600; line-height: 1.5; color: color-mix(in oklab, var(--ink) 72%, transparent); }
+  .event-card-account { max-width: 100%; overflow-wrap: anywhere; border-radius: 999px; background: color-mix(in oklab, var(--cream) 70%, transparent); padding: 2px 10px; font-weight: 600; font-size: 0.8125rem; }
   .event-card-category {
     display: inline-flex; align-items: center; border-radius: 999px;
-    background: var(--ink); color: var(--cream); padding: 4px 10px;
-    font-size: 0.78rem; font-weight: 800; letter-spacing: 0.01em;
+    background: var(--ink); color: var(--cream); padding: 3px 9px;
+    font-size: 0.75rem; font-weight: 800; letter-spacing: 0.01em;
   }
   .event-card-edit { background: color-mix(in oklab, var(--cream) 55%, transparent); }
-  .event-card-body { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 12px; }
-  .event-card-time { grid-area: time; display: flex; flex-wrap: wrap; flex: 1 1 auto; min-width: min-content; font-size: 1.875rem; font-weight: 800; line-height: 1.2; }
+  .event-card-body { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; }
+  .event-card-time { grid-area: time; display: flex; flex-wrap: wrap; flex: 1 1 auto; min-width: min-content; font-size: 1.5rem; font-weight: 800; line-height: 1.25; }
   .event-card-clock { white-space: nowrap; }
-  .event-card-title { grid-area: title; flex-basis: 100%; max-width: 32ch; min-width: 0; margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
-  .event-card-place { grid-area: place; flex-basis: 100%; min-width: 0; margin: 0; font-size: 0.9375rem; line-height: 1.5; overflow-wrap: anywhere; }
-  .event-card .event-card-art { grid-area: art; flex: 0 0 112px; width: 112px; max-width: 100%; margin-left: auto; aspect-ratio: 184 / 116; justify-self: end; }
+  .event-card-title { grid-area: title; flex-basis: 100%; max-width: 36ch; min-width: 0; margin: 0; font-size: 1.0625rem; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+  .event-card-place { grid-area: place; flex-basis: 100%; min-width: 0; margin: 0; font-size: 0.875rem; line-height: 1.5; color: color-mix(in oklab, var(--ink) 68%, transparent); overflow-wrap: anywhere; }
+  .event-card .event-card-art { grid-area: art; flex: 0 0 96px; width: 96px; max-width: 100%; margin-left: auto; aspect-ratio: 184 / 116; justify-self: end; }
   .event-card-art > svg { display: block; width: 100%; height: auto; }
   @container (min-width: 460px) {
-    .event-card-body { display: grid; grid-template-columns: minmax(0, 1fr) 150px; grid-template-areas: "time art" "title art" "place art"; gap: 8px 24px; }
-    .event-card-time { font-size: 2rem; }
-    .event-card-title { font-size: 1.375rem; }
-    .event-card .event-card-art { width: 150px; align-self: center; }
+    .event-card-body { display: grid; grid-template-columns: minmax(0, 1fr) 128px; grid-template-areas: "time art" "title art" "place art"; gap: 6px 20px; }
+    .event-card-time { font-size: 1.625rem; }
+    .event-card-title { font-size: 1.125rem; }
+    .event-card .event-card-art { width: 128px; align-self: center; }
   }
-  @media (min-width: 768px) { .event-card { padding: 24px; } }
+  @media (min-width: 768px) { .event-card { padding: 20px 20px 20px 22px; } }
   .event-eyes { transform-box: fill-box; transform-origin: center; animation: mb-blink 7s infinite; animation-play-state: paused; }
   .event-laptop { animation: event-screen 5s ease-in-out infinite; animation-play-state: paused; }
   .event-card-art svg[data-motion="running"] { animation: mb-hero-bob 3.6s ease-in-out infinite; }

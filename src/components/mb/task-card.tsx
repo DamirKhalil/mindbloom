@@ -18,7 +18,7 @@ export function TaskCard({ task, today, index = 0 }: { task: Task; today: string
     <article
       className={cn(
         "event-card mb-card-enter relative isolate self-start text-ink",
-        task.done ? "bg-paper opacity-80" : KIND_BG[kind],
+        task.done ? "event-card-quiet event-card-accent-other opacity-80" : KIND_BG[kind],
       )}
       style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
       data-testid="task-card"

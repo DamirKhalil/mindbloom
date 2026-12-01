@@ -25,15 +25,15 @@ export const KIND_LABEL: Record<EventKind, string> = {
   other: "Дело",
 };
 
-/** Card background token per kind. */
+/** Quiet-day cards: shared paper fill + kind accent stripe (see styles.css). */
 export const KIND_BG: Record<EventKind, string> = {
-  study: "bg-lilac",
-  meeting: "bg-rose",
-  trip: "bg-skyblue",
-  health: "bg-paper",
-  sport: "bg-chartreuse",
-  family: "bg-rose",
-  other: "bg-paper",
+  study: "event-card-quiet event-card-accent-study",
+  meeting: "event-card-quiet event-card-accent-meeting",
+  trip: "event-card-quiet event-card-accent-trip",
+  health: "event-card-quiet event-card-accent-health",
+  sport: "event-card-quiet event-card-accent-sport",
+  family: "event-card-quiet event-card-accent-family",
+  other: "event-card-quiet event-card-accent-other",
 };
 
 export type DayEvent = {
