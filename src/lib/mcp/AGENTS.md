@@ -1,0 +1,5 @@
+- Keep one defineTool per file, registered in index.ts; generated transport routes are plugin-owned.
+- Never accept owner IDs or credentials as inputs; derive ownership only from SDK-verified OAuth context and retain RLS.
+- Limit the catalog to local notes/events plus draft_google_event (stores an `event_drafts` row only; Google writes happen solely after in-app review). Do not expose connected Google data, other collections, profile or children schedules.
+- Creation is insert-only with optional retry UUID; update reads the existing row and checks updated_at before writing; deletion requires confirm=true after user approval.
+- OAuth consent and all login methods must preserve canonical local next, including the authorization ID, without exposing access tokens.

@@ -1,0 +1,17 @@
+{
+  "name": "MindBloom",
+  "short_name": "MindBloom",
+  "description": "Личный кабинет: день, календарь, задачи, заметки и поездки.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "lang": "ru",
+  "theme_color": "#0E1440",
+  "background_color": "#F6F0DE",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
