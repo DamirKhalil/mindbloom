@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/head";
 import { SproutFace } from "@/components/mb/sprout";
 import { oauthReturnPath } from "@/lib/oauth-return-path";
-import { forwardOAuthSessionToApps } from "@/lib/oauth-apps-return";
 import { onCursorAppsHost, signInWithSocial } from "@/lib/social-auth";
 
 export const Route = createFileRoute("/auth")({
@@ -26,7 +25,6 @@ function AuthPage() {
   const onApps = typeof window !== "undefined" && onCursorAppsHost();
 
   useEffect(() => {
-    void forwardOAuthSessionToApps();
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) window.location.replace(next);
     });
@@ -263,8 +261,8 @@ function AuthPage() {
           </button>
           {onApps && (
             <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
-              Google на секунду откроет окно входа и вернёт вас на mindbloom.apps.grok.bot — не на
-              сайт Lovable.
+              Пока удобнее смотреть кабинет через демонстрацию без входа. Google на этом адресе
+              работает только если провайдер настроен на том же сайте.
             </p>
           )}
 

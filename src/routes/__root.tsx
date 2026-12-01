@@ -17,9 +17,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { QuickAddProvider } from "@/components/mb/quick-add";
 
 function NotFoundComponent() {
-  useEffect(() => {
-    void import("@/lib/oauth-apps-return").then((m) => m.forwardOAuthSessionToApps());
-  }, []);
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
@@ -133,14 +130,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
-  // Inline: when Lovable hosts OAuth return with ?return_to=apps…#access_token=…,
-  // bounce to Cursor Apps before React mounts (needs this HTML on the Lovable deploy).
-  const oauthBounce = `(function(){try{var A="https://mindbloom.apps.grok.bot";if(location.origin!=="https://mindbloom-elena.lovable.app")return;var q=new URLSearchParams(location.search);var r=q.get("return_to")||"";if(r.indexOf(A+"/")!==0)return;var h=new URLSearchParams((location.hash||"").replace(/^#/,""));var at=h.get("access_token")||q.get("access_token");var rt=h.get("refresh_token")||q.get("refresh_token");if(!at||!rt)return;var o=new URL("/auth/callback",A);o.hash=new URLSearchParams({access_token:at,refresh_token:rt,next:h.get("next")||q.get("next")||"/"}).toString();location.replace(o.href);}catch(e){}})();`;
   return (
     <html lang="ru">
       <head>
         <HeadContent />
-        <script dangerouslySetInnerHTML={{ __html: oauthBounce }} />
       </head>
       <body>
         {children}
@@ -154,7 +147,6 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   useEffect(() => {
-    void import("@/lib/oauth-apps-return").then((m) => m.forwardOAuthSessionToApps());
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();

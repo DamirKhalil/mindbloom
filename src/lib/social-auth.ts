@@ -1,7 +1,7 @@
 import { createLovableAuth, type OAuthProvider } from "@lovable.dev/cloud-auth-js";
 import { supabase } from "@/integrations/supabase/client";
 
-/** Original Lovable publish host — Google OAuth broker and allowlisted redirects live there. */
+/** Original Lovable publish host (legacy). Not used for session hand-off anymore. */
 export const LOVABLE_APP_ORIGIN = "https://mindbloom-elena.lovable.app";
 /** Published Cursor Apps host for MindBloom. */
 export const CURSOR_APPS_ORIGIN = "https://mindbloom.apps.grok.bot";
@@ -22,45 +22,8 @@ export function isCursorAppsReturn(url: string) {
 }
 
 function brokerUrl() {
-  return onCursorAppsHost() ? `${LOVABLE_APP_ORIGIN}/~oauth/initiate` : "/~oauth/initiate";
-}
-
-function randomState() {
-  if (typeof crypto !== "undefined" && crypto.getRandomValues) {
-    return [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
-  }
-  return Math.random().toString(36).slice(2) + Date.now().toString(36);
-}
-
-/**
- * Cursor Apps cannot be an OAuth redirect_uri (Lovable allowlist).
- * Full-page Google on the allowlisted Lovable host, then bounce back via oauth-return.html.
- * Popups fail on iPhone and leave users stuck on oauth.lovable.app.
- */
-function signInOnCursorApps(provider: "google" | "lovable", nextPath = "/") {
-  if (provider === "lovable") {
-    return Promise.resolve({ error: new Error("На этом адресе войдите через Google или почту.") });
-  }
-
-  const state = randomState();
-  try {
-    sessionStorage.setItem("mb_oauth_state", state);
-    sessionStorage.setItem("mb_oauth_next", nextPath || "/");
-  } catch {
-    /* ignore */
-  }
-
-  const returnTo = new URL("/auth/callback", CURSOR_APPS_ORIGIN);
-  const bridge = new URL("/oauth-return.html", LOVABLE_APP_ORIGIN);
-  bridge.searchParams.set("return_to", returnTo.href);
-
-  const params = new URLSearchParams({
-    provider,
-    redirect_uri: bridge.href,
-    state,
-  });
-  window.location.assign(`${brokerUrl()}?${params.toString()}`);
-  return Promise.resolve({ error: null, redirected: true as const });
+  // Same-origin broker only — never send visitors (or tokens) through another host.
+  return "/~oauth/initiate";
 }
 
 function redirectUri(nextPath: string) {
@@ -71,13 +34,46 @@ const lovableAuth = createLovableAuth({
   oauthBrokerUrl: typeof window === "undefined" ? "/~oauth/initiate" : brokerUrl(),
 });
 
+/**
+ * Google / Lovable social sign-in stays on the current origin.
+ * Cross-site token bounce to Cursor Apps was removed for security review.
+ */
 export async function signInWithSocial(
   provider: Extract<OAuthProvider, "google" | "lovable">,
   nextPath = "/",
   _popup?: Window | null,
 ) {
   if (onCursorAppsHost()) {
-    return signInOnCursorApps(provider, nextPath);
+    if (provider !== "google") {
+      return { error: new Error("На этом адресе войдите через Google, почту или демонстрацию.") };
+    }
+    // Prefer native Supabase OAuth on this host (no token relay to/from Lovable).
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: new URL("/auth/callback", window.location.origin).href,
+        skipBrowserRedirect: false,
+      },
+    });
+    if (error) {
+      return {
+        error: new Error(
+          error.message?.trim() ||
+            "Вход через Google на этом адресе пока недоступен. Откройте демонстрацию без входа.",
+        ),
+      };
+    }
+    if (data?.url) {
+      window.location.assign(data.url);
+      return { error: null, redirected: true as const };
+    }
+    return {
+      error: new Error("Вход через Google на этом адресе пока недоступен. Откройте демонстрацию без входа."),
+    };
+  }
+
+  if (provider === "lovable") {
+    return { error: new Error("На этом адресе войдите через Google или почту.") };
   }
 
   const result = await lovableAuth.signInWithOAuth(provider, {
