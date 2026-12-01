@@ -13,6 +13,7 @@ import {
   Flower2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { formatShort } from "@/lib/dates";
 import { eventKind, KIND_LABEL, type DayEvent, type EventKind } from "@/lib/event-kind";
 import { upsert, type Task } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -144,7 +145,10 @@ function KindRow({ item, day, today, nowHm }: { item: AgendaItem; day: string; t
             {overdue ? "просрочено" : t.due === today ? "сегодня" : t.due ? "в плане" : "без срока"}
           </span>
           <span className={cn("kind-row-title", t.done && "line-through")}>{t.title}</span>
-          <span className="kind-row-sub">{KIND_LABEL[item.kind]} · дело</span>
+          <span className="kind-row-sub">
+            {KIND_LABEL[item.kind]}
+            {t.due ? ` · до ${formatShort(t.due)}` : ""}
+          </span>
         </label>
         {!t.demo && (
           <button

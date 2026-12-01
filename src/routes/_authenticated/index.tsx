@@ -5,6 +5,7 @@ import { useView } from "@/lib/store";
 import { dayRhythm } from "@/lib/rhythm";
 import { addDays, formatLong, isValidKey, parseKey } from "@/lib/dates";
 import { useEvents } from "@/lib/use-events";
+import { EventCard } from "@/components/mb/event-card";
 import { WeatherStrip } from "@/components/mb/weather";
 import { KidsToday } from "@/components/mb/kids-today";
 import { useQuickAdd } from "@/components/mb/quick-add";
@@ -27,6 +28,7 @@ function Today() {
   const left = r.tasksTotal - r.tasksDone;
   const { y, m } = parseKey(v.today);
   const monthPrefix = `${y}-${String(m).padStart(2, "0")}`;
+  const listed = [...v.tasks.filter((t) => !t.done), ...v.tasks.filter((t) => t.done)].slice(0, 12);
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const day = search.day ?? v.today;
@@ -36,8 +38,9 @@ function Today() {
   const synced = useSynced();
   const mail = synced.data?.status.find(s => s.connector_id === "google_mail");
   const mailStatus = synced.isPending ? "Проверяю…" : synced.isError ? "Не удалось проверить" : mail?.status === "connected" ? "Подключена" : mail?.status === "error" || mail?.status === "reconnect" ? "Проверьте доступ" : "Не подключена";
-  const dayTitle = day === v.today ? "День по разделам" : day === tomorrow ? "Завтра по разделам" : "День по разделам";
-  const dayTasks = v.tasks.filter((t) => (t.due ? t.due === day || (day === v.today && !t.done && t.due < v.today) : day === v.today));
+  const nowHm = new Intl.DateTimeFormat("ru-RU", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
+  const featured = (day === v.today ? events.find((e) => e.start && (e.end ?? e.start) >= nowHm) : undefined) ?? events.find((e) => e.start) ?? events[0];
+  const dayTitle = day === v.today ? "События сегодня" : day === tomorrow ? "События завтра" : "События дня";
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-7">
@@ -83,30 +86,31 @@ function Today() {
         </div>
         {loading && <p className="text-[15px]">Загружаю события Google…</p>}
         {error && <p className="text-[15px] text-destructive">{error}</p>}
-        {!loading && !error && !events.length && !dayTasks.length && (
-          <p className="text-[15px] text-muted-foreground">
-            {calConnected
-              ? notLoaded
-                ? "События Google за этот день ещё не загружены."
-                : "Пока пусто — ни дел, ни событий."
-              : "Пока пусто. Google Календарь можно подключить в настройках."}
-          </p>
+        {events.length ? (
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
+            {featured && <div className="lg:col-span-2"><EventCard e={featured} featured index={0} /></div>}
+            {events.filter((e) => e !== featured).map((e, i) => <EventCard key={e.key} e={e} index={i + 1} />)}
+          </div>
+        ) : (
+          <div className="rounded-[28px] bg-card p-6">
+            <p className="text-[22px] font-bold">На этот день событий нет</p>
+            <p className="mt-1 text-muted-foreground">{calConnected ? (notLoaded ? "В MindBloom событий нет; события Google за этот день ещё не загружены." : "Ни в MindBloom, ни в Google Календаре.") : "В MindBloom событий нет. Google Календарь пока не подключён."}</p>
+            <button type="button" onClick={() => open({ kind: "event", date: day })} className="mb-btn mb-btn-primary mt-4">Добавить событие</button>
+          </div>
         )}
-        <KindDayBoard events={events} tasks={dayTasks} day={day} today={v.today} />
-        <div className="flex flex-wrap items-center gap-3">
-          <Link to="/tasks" className="font-bold underline decoration-2 underline-offset-4">
-            Все задачи
-          </Link>
-          <button type="button" onClick={() => open({ kind: "event", date: day })} className="mb-btn mb-btn-sm">
-            Событие
-          </button>
-          <button type="button" onClick={() => open({ kind: "task" })} className="mb-btn mb-btn-sm mb-btn-primary">
-            Дело
-          </button>
-        </div>
       </section>
 
       <KidsToday day={day} />
+
+      <div className="grid gap-6 lg:grid-cols-12">
+        <section aria-labelledby="tasks-title" className="min-w-0 lg:col-span-12">
+          <div className="mb-4 grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+            <h2 id="tasks-title" className="min-w-0 break-words text-[28px] font-extrabold">Задачи на сегодня</h2>
+            <Link to="/tasks" className="min-w-0 break-words font-bold underline decoration-2 underline-offset-4">Все задачи</Link>
+          </div>
+          <KindDayBoard events={[]} tasks={listed} day={v.today} today={v.today} />
+        </section>
+      </div>
       {v.settings.demo && <p className="rounded-2xl bg-paper px-4 py-3 text-[15px] font-semibold">Включен пример: часть записей вымышлена и помечена «пример».</p>}
 
       <GoogleToday />
