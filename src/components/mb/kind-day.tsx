@@ -12,6 +12,7 @@ import {
   Flower2,
   GraduationCap,
   Heart,
+  Home,
   Plane,
   Stethoscope,
 } from "lucide-react";
@@ -20,7 +21,7 @@ import { formatShort } from "@/lib/dates";
 import { eventKind, KIND_LABEL, type DayEvent, type EventKind } from "@/lib/event-kind";
 import { upsert, type Task } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { EventArt } from "./event-art";
+import { TaskHero } from "./task-heroes";
 import { useQuickAdd } from "./quick-add";
 
 const KIND_ORDER: EventKind[] = ["study", "meeting", "sport", "family", "health", "trip", "other"];
@@ -51,13 +52,21 @@ function pluralTasks(n: number) {
   return `${n} задач`;
 }
 
-/** Pull a time range from the title when present, e.g. "16:00–16:30 Встреча". */
-function titleTimes(title: string): { start?: string; end?: string; label: string } {
-  const m = title.match(/(\d{1,2}:\d{2})\s*[–—-]\s*(\d{1,2}:\d{2})/);
-  if (m) return { start: m[1], end: m[2], label: `${m[1]} — ${m[2]}` };
-  const one = title.match(/\b(\d{1,2}:\d{2})\b/);
-  if (one) return { start: one[1], label: one[1] };
-  return { label: "" };
+function timeLabel(task: Task, today: string) {
+  if (task.start && task.end) return `${task.start} — ${task.end}`;
+  if (task.start) return task.start;
+  const fromTitle = task.title.match(/(\d{1,2}:\d{2})\s*[–—-]\s*(\d{1,2}:\d{2})/);
+  if (fromTitle) return `${fromTitle[1]} — ${fromTitle[2]}`;
+  const one = task.title.match(/\b(\d{1,2}:\d{2})\b/);
+  if (one) return one[1];
+  if (task.due && task.due < today && !task.done) return "просрочено";
+  if (task.due === today) return "сегодня";
+  if (task.due) return `до ${formatShort(task.due)}`;
+  return "без срока";
+}
+
+function cleanTitle(task: Task) {
+  return task.title.replace(/^\s*\d{1,2}:\d{2}(?:\s*[–—-]\s*\d{1,2}:\d{2})?\s*/u, "").trim() || task.title;
 }
 
 function buildBuckets(tasks: Task[], day: string, today: string): KindBucket[] {
@@ -67,13 +76,16 @@ function buildBuckets(tasks: Task[], day: string, today: string): KindBucket[] {
   });
   const map = new Map<EventKind, Task[]>();
   for (const task of filtered) {
-    const kind = eventKind(task.title);
+    const kind = eventKind([task.title, task.place].filter(Boolean).join(" "));
     const list = map.get(kind) ?? [];
     list.push(task);
     map.set(kind, list);
   }
   return KIND_ORDER.filter((k) => map.has(k)).map((kind) => {
-    const group = (map.get(kind) ?? []).slice().sort((a, b) => Number(a.done) - Number(b.done));
+    const group = (map.get(kind) ?? []).slice().sort((a, b) => {
+      if (Number(a.done) !== Number(b.done)) return Number(a.done) - Number(b.done);
+      return (a.start ?? "99:99").localeCompare(b.start ?? "99:99");
+    });
     const done = group.filter((t) => t.done).length;
     const total = group.length;
     return { kind, tasks: group, done, total, pct: total ? Math.round((done / total) * 100) : 0 };
@@ -84,16 +96,8 @@ function TaskRow({ task, kind, today }: { task: Task; kind: EventKind; today: st
   const { open } = useQuickAdd();
   const overdue = !task.done && !!task.due && task.due < today;
   const cbId = `kind-task-${task.id}`;
-  const times = titleTimes(task.title);
-  const timeLabel = times.label
-    ? times.label
-    : overdue
-      ? "просрочено"
-      : task.due === today
-        ? "сегодня"
-        : task.due
-          ? `до ${formatShort(task.due)}`
-          : "без срока";
+  const SubIcon = kind === "family" ? Home : Building2;
+  const subtitle = task.place?.trim() || `${KIND_LABEL[kind]}${task.due ? ` · до ${formatShort(task.due)}` : ""}`;
 
   return (
     <li className={cn("kind-row", task.done && "kind-row-done")} data-testid="kind-row-task">
@@ -107,36 +111,33 @@ function TaskRow({ task, kind, today }: { task: Task; kind: EventKind; today: st
           onChange={(e) => upsert("tasks", { ...task, done: e.target.checked })}
         />
         <span className={cn("kind-check-face", task.done && "kind-check-face-on")} aria-hidden="true">
-          {task.done && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+          {task.done ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : null}
         </span>
       </label>
 
       <div className="kind-row-copy min-w-0">
         <span className={cn("kind-time-pill", overdue && "kind-time-pill-alert")}>
-          <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
-          {timeLabel}
+          <CalendarDays className="kind-time-ico" aria-hidden="true" />
+          {timeLabel(task, today)}
         </span>
-        <p className={cn("kind-row-title", task.done && "kind-row-title-done")}>{task.title}</p>
+        <p className={cn("kind-row-title", task.done && "kind-row-title-done")}>{cleanTitle(task)}</p>
         <p className="kind-row-sub">
-          <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>
-            {KIND_LABEL[kind]}
-            {task.due ? ` · до ${formatShort(task.due)}` : ""}
-          </span>
+          <SubIcon className="kind-sub-ico" aria-hidden="true" />
+          <span>{subtitle}</span>
         </p>
       </div>
 
       <div className="kind-row-side">
-        {!task.done && task.due === today && (
-          <span className="kind-bell" title="На сегодня" aria-hidden="true">
-            <Bell className="h-4 w-4" />
+        {task.remind && !task.done ? (
+          <span className="kind-bell" title="Напоминание" aria-label="Напоминание">
+            <Bell className="h-4 w-4" fill="currentColor" />
           </span>
-        )}
+        ) : null}
         {!task.demo && (
           <button
             type="button"
             className="kind-row-edit"
-            aria-label={`Изменить «${task.title}»`}
+            aria-label={`Изменить «${cleanTitle(task)}»`}
             onClick={() => open({ kind: "task", id: task.id })}
           >
             Правка
@@ -169,14 +170,9 @@ function KindGroup({
       data-kind={bucket.kind}
       data-state={open ? "open" : "closed"}
     >
-      <button
-        type="button"
-        className="kind-group-head"
-        aria-expanded={open}
-        onClick={() => onOpenChange(!open)}
-      >
+      <button type="button" className="kind-group-head" aria-expanded={open} onClick={() => onOpenChange(!open)}>
         <span className="kind-group-icon" aria-hidden="true">
-          <Icon className="h-4 w-4" />
+          <Icon className="h-[18px] w-[18px]" strokeWidth={2.25} />
         </span>
         <span className="kind-group-copy min-w-0">
           <span className="kind-group-title">
@@ -193,7 +189,7 @@ function KindGroup({
         <ChevronDown className={cn("kind-chevron", open && "kind-chevron-open")} aria-hidden="true" />
       </button>
 
-      {open && (
+      {open ? (
         <div className="kind-group-body">
           <ul className="kind-rows">
             {bucket.tasks.map((task) => (
@@ -201,10 +197,10 @@ function KindGroup({
             ))}
           </ul>
           <div className="kind-group-art" aria-hidden="true">
-            <EventArt kind={bucket.kind} />
+            <TaskHero kind={bucket.kind} />
           </div>
         </div>
-      )}
+      ) : null}
     </section>
   );
 }
@@ -222,7 +218,8 @@ function DonePanel({ onCare }: { onCare: (title: string) => void }) {
         <span className="kind-spark kind-spark-a" />
         <span className="kind-spark kind-spark-b" />
         <span className="kind-spark kind-spark-c" />
-        <CalendarDays className="kind-done-icon" />
+        <span className="kind-spark kind-spark-d" />
+        <CalendarDays className="kind-done-icon" strokeWidth={2} />
         <span className="kind-done-check">
           <Check className="h-3 w-3" strokeWidth={3} />
         </span>

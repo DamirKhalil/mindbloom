@@ -266,13 +266,13 @@
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
   .kind-group:hover { transform: translateY(-2px); box-shadow: 0 16px 32px oklch(0.2 0.07 275 / 0.1); }
-  .kind-group-study { background: #f3e8ff; }
-  .kind-group-meeting { background: #fff1e6; }
-  .kind-group-sport { background: #f0fdf4; }
-  .kind-group-family { background: #fff7ed; }
-  .kind-group-health { background: #eef8ff; }
-  .kind-group-trip { background: #e8f6ff; }
-  .kind-group-other { background: #f7f4ef; }
+  .kind-group-study { background: linear-gradient(180deg, #f6edff 0%, #f3e8ff 100%); }
+  .kind-group-meeting { background: linear-gradient(180deg, #fff6ee 0%, #fff1e6 100%); }
+  .kind-group-sport { background: linear-gradient(180deg, #f3fdf6 0%, #eaf9ef 100%); }
+  .kind-group-family { background: linear-gradient(180deg, #fff8f1 0%, #ffefdf 100%); }
+  .kind-group-health { background: linear-gradient(180deg, #f2f9ff 0%, #e8f4ff 100%); }
+  .kind-group-trip { background: linear-gradient(180deg, #eef8ff 0%, #e4f3ff 100%); }
+  .kind-group-other { background: linear-gradient(180deg, #faf7f2 0%, #f3efe8 100%); }
   .kind-group-head {
     display: grid; width: 100%; grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center; gap: 12px; padding: 18px 18px 10px;
@@ -327,67 +327,73 @@
   }
   .kind-chevron-open { transform: rotate(180deg); }
   .kind-group-body {
-    display: grid; gap: 8px 12px; padding: 4px 14px 16px;
+    position: relative;
+    display: grid; gap: 10px; padding: 2px 16px 18px;
     grid-template-columns: minmax(0, 1fr);
     animation: kind-body-in 0.32s ease both;
   }
-  @media (min-width: 560px) {
-    .kind-group-body { grid-template-columns: minmax(0, 1fr) 150px; align-items: end; }
+  @media (min-width: 520px) {
+    .kind-group-body { grid-template-columns: minmax(0, 1fr) 148px; align-items: end; }
   }
   @keyframes kind-body-in {
     from { opacity: 0; transform: translateY(-6px); }
     to { opacity: 1; transform: none; }
   }
   .kind-group-art {
-    justify-self: end; align-self: end; width: min(150px, 46vw); margin-bottom: 2px;
+    justify-self: end; align-self: end; width: min(148px, 44vw);
+    margin-right: -2px; margin-bottom: -4px;
+    animation: mb-hero-bob 3.6s ease-in-out infinite;
   }
   .kind-group-art > svg { display: block; width: 100%; height: auto; }
-  .kind-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .kind-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
   .kind-row {
     display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: start;
-    padding: 2px 2px 2px 0; background: transparent; border: 0;
+    padding: 0; background: transparent; border: 0;
     transition: opacity 0.25s ease;
   }
-  .kind-row-done { opacity: 0.78; }
-  .kind-check-wrap { display: grid; place-items: start; padding-top: 2px; cursor: pointer; }
+  .kind-row-done { opacity: 0.82; }
+  .kind-check-wrap { display: grid; place-items: start; padding-top: 3px; cursor: pointer; }
   .kind-check-face {
     width: 22px; height: 22px; border-radius: 7px;
-    border: 1.5px solid color-mix(in oklab, var(--ink) 22%, transparent);
+    border: 1.5px solid color-mix(in oklab, var(--ink) 20%, transparent);
     background: #fff; display: grid; place-items: center;
-    transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    transition: background 0.18s ease, border-color 0.18s ease, border-radius 0.18s ease, transform 0.18s ease;
   }
   .kind-check-face-on {
     border-radius: 999px; border-color: transparent; background: #84cc16; color: #fff;
-    transform: scale(1.05);
+    transform: scale(1.04);
   }
-  .kind-row-copy { display: grid; gap: 4px; }
+  .kind-row-copy { display: grid; gap: 3px; }
   .kind-time-pill {
     display: inline-flex; align-items: center; gap: 5px; width: fit-content;
     border-radius: 999px; padding: 4px 10px;
-    font-family: var(--font-sans); font-size: 0.75rem; font-weight: 600;
+    font-family: var(--font-sans); font-size: 0.74rem; font-weight: 600;
     letter-spacing: 0.01em; font-variant-numeric: tabular-nums;
     background: color-mix(in oklab, #9061f9 14%, white);
-    color: color-mix(in oklab, var(--ink) 68%, transparent);
+    color: color-mix(in oklab, var(--ink) 66%, transparent);
   }
-  .kind-group-sport .kind-time-pill { background: color-mix(in oklab, #84cc16 16%, white); }
-  .kind-group-family .kind-time-pill { background: color-mix(in oklab, #fb923c 16%, white); }
+  .kind-time-ico { width: 13px; height: 13px; }
+  .kind-group-sport .kind-time-pill { background: color-mix(in oklab, #84cc16 15%, white); }
+  .kind-group-family .kind-time-pill { background: color-mix(in oklab, #fb923c 15%, white); }
+  .kind-group-meeting .kind-time-pill { background: color-mix(in oklab, #f5a45d 15%, white); }
   .kind-time-pill-alert {
     background: color-mix(in oklab, var(--rose) 26%, white);
     color: color-mix(in oklab, var(--ink) 80%, var(--rose));
   }
   .kind-row-title {
     margin: 0; font-family: var(--font-sans); font-size: 1.02rem; font-weight: 700;
-    line-height: 1.3; letter-spacing: -0.01em; color: var(--ink); overflow-wrap: anywhere;
+    line-height: 1.28; letter-spacing: -0.01em; color: var(--ink); overflow-wrap: anywhere;
   }
   .kind-row-title-done {
-    text-decoration: line-through; color: color-mix(in oklab, var(--ink) 48%, transparent); font-weight: 600;
+    text-decoration: line-through; color: color-mix(in oklab, var(--ink) 45%, transparent); font-weight: 600;
   }
   .kind-row-sub {
     margin: 0; display: inline-flex; align-items: center; gap: 5px;
     font-family: var(--font-sans); font-size: 0.78rem; font-weight: 500;
     color: color-mix(in oklab, var(--ink) 48%, transparent); overflow-wrap: anywhere;
   }
-  .kind-row-side { display: grid; justify-items: end; gap: 6px; align-content: start; padding-top: 2px; }
+  .kind-sub-ico { width: 13px; height: 13px; flex-shrink: 0; }
+  .kind-row-side { display: grid; justify-items: end; gap: 6px; align-content: start; padding-top: 4px; }
   .kind-bell { color: #f5a45d; display: grid; place-items: center; }
   .kind-row-edit {
     border: 0; background: transparent; cursor: pointer;

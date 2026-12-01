@@ -21,6 +21,11 @@ export type Task = {
   title: string;
   done: boolean;
   due?: string;
+  /** Optional clock range for the today board (HH:MM). */
+  start?: string;
+  end?: string;
+  place?: string;
+  remind?: boolean;
   createdAt: number;
   demo?: boolean;
 };
@@ -555,37 +560,50 @@ export function buildDemo(today: string): Omit<Data, "settings" | "kids"> {
     tasks: [
       {
         id: "demo-t1",
-        title: "16:00–16:30 Занятие с мисс Фило",
+        title: "Встреча с мисс Фило",
         done: false,
         due: today,
+        start: "16:00",
+        end: "16:30",
+        place: "Школа · Альберт",
+        remind: true,
         createdAt: 0,
         demo: true,
       },
       {
         id: "demo-t2",
-        title: "Пример: домашнее задание в школу",
+        title: "Домашнее задание",
         done: true,
         due: today,
+        start: "17:00",
+        end: "17:40",
+        place: "Дома · Альберт",
         createdAt: 0,
         demo: true,
       },
       {
         id: "demo-t3",
-        title: "18:00–19:00 Тренировка в бассейне",
+        title: "Бассейн",
         done: true,
         due: today,
+        start: "18:00",
+        end: "19:00",
+        place: "Спорткомплекс · тренировка",
         createdAt: 0,
         demo: true,
       },
       {
         id: "demo-t4",
-        title: "Пример: вечер с семьёй",
+        title: "Семейный ужин",
         done: false,
         due: today,
+        start: "20:00",
+        end: "21:00",
+        place: "Дома",
+        remind: true,
         createdAt: 0,
         demo: true,
       },
-      { id: "demo-t5", title: "Пример: купить фрукты", done: true, createdAt: 0, demo: true },
     ],
     events: [
       {

@@ -92,7 +92,17 @@ function EntryForm({ target, onDone, onReturnFocus }: { target: Target; onDone: 
       if (x) return { ...base, title: x.title, body: x.body, pinned: x.pinned };
     } else if (target.kind === "task") {
       const x = data.tasks.find((i) => i.id === target.id);
-      if (x) return { ...base, title: x.title, due: x.due ?? "", done: x.done };
+      if (x)
+        return {
+          ...base,
+          title: x.title,
+          due: x.due ?? "",
+          done: x.done,
+          start: x.start ?? "",
+          end: x.end ?? "",
+          place: x.place ?? "",
+          pinned: !!x.remind,
+        };
     } else {
       const x = data.events.find((i) => i.id === target.id);
       if (x)
@@ -128,9 +138,14 @@ function EntryForm({ target, onDone, onReturnFocus }: { target: Target; onDone: 
       save = upsert("notes", note);
     } else if (kind === "task") {
       if (!title) return setError("Как называется задача?");
+      if (f.start && f.end && f.end < f.start) return setError("Окончание раньше начала.");
       const prev = data.tasks.find((t) => t.id === id);
       const task: Task = { id, title, done: f.done, createdAt: prev?.createdAt ?? Date.now() };
       if (f.due) task.due = f.due;
+      if (f.start) task.start = f.start;
+      if (f.end) task.end = f.end;
+      if (f.place.trim()) task.place = f.place.trim();
+      if (f.pinned) task.remind = true;
       save = upsert("tasks", task);
     } else {
       if (!title) return setError("Как называется событие?");
@@ -234,6 +249,31 @@ function EntryForm({ target, onDone, onReturnFocus }: { target: Target; onDone: 
                 onChange={(e) => set("due", e.target.value)}
               />
             </Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Начало">
+                <input type="time" className="mb-input" value={f.start} onChange={(e) => set("start", e.target.value)} />
+              </Field>
+              <Field label="Конец">
+                <input type="time" className="mb-input" value={f.end} onChange={(e) => set("end", e.target.value)} />
+              </Field>
+            </div>
+            <Field label="Место / подпись">
+              <input
+                className="mb-input"
+                value={f.place}
+                onChange={(e) => set("place", e.target.value)}
+                placeholder="Школа · Альберт"
+              />
+            </Field>
+            <label className="flex items-center gap-3 font-bold">
+              <input
+                type="checkbox"
+                className="mb-check"
+                checked={f.pinned}
+                onChange={(e) => set("pinned", e.target.checked)}
+              />
+              Напоминание
+            </label>
             {editing && (
               <label className="flex items-center gap-3 font-bold">
                 <input
