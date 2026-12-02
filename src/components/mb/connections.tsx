@@ -154,18 +154,26 @@ export function ConnectionsPanel() {
       <p className="text-[14px] text-muted-foreground">Каждый аккаунт разрешает доступ сам, в своём окне Google; сохраняется, только если адрес совпал. Почта — только чтение: последние 20 писем за 7 дней, текст открывается по запросу. Календарь — чтение; создание событий включается отдельно для каждого аккаунта.</p>
 
       <div className="border-t border-line py-3">
-        <p className="text-[17px] font-bold">Утренняя сводка</p>
+        <p className="text-[17px] font-bold">Автообновление</p>
+        <p className="mt-2 text-[14px] text-muted-foreground">
+          Почта и календарь обновляются на сервере каждый день около <b>07:00</b> и <b>16:00</b> (Барселона / Мадрид), даже если приложение закрыто. Расписание детей, задачи и заметки уже хранятся в аккаунте и подтягиваются при открытии.
+        </p>
+        <p className="mt-4 text-[17px] font-bold">Утренняя сводка</p>
         <label className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-[15px]">
           <span className="min-w-0">Готовить автоматически</span>
           <Switch className="shrink-0" checked={form.daily_enabled} onCheckedChange={(v) => setForm({ ...form, daily_enabled: v })} aria-label="Готовить сводку автоматически" />
         </label>
-        <label className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-[15px]">Время (Мадрид)
+        <label className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-[15px]">Время сводки (Мадрид)
           <select className="mb-input min-h-11 w-28" value={form.daily_time} onChange={(e) => setForm({ ...form, daily_time: e.target.value })}>
             {HOURS.map((h) => <option key={h}>{h}</option>)}
           </select>
         </label>
         <p className="mt-2 text-[14px] text-muted-foreground" data-testid="schedule-status">
-          {!anyConnected ? "Ожидает подключения: без Gmail или Календаря сводка по расписанию не запускается." : d.settings.daily_enabled ? `Включено: каждый день около ${d.settings.daily_time}, по всем подключённым аккаунтам.` : "Выключено."}
+          {!anyConnected
+            ? "Ожидает подключения: без Gmail или Календаря автообновление и сводка не запускаются."
+            : d.settings.daily_enabled
+              ? `Сводка включена около ${d.settings.daily_time}; почта и календарь — в 07:00 и 16:00.`
+              : "Сводка выключена. Почта и календарь всё равно обновляются в 07:00 и 16:00."}
         </p>
       </div>
       <div className="flex flex-wrap gap-2">

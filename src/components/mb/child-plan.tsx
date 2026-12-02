@@ -1,17 +1,29 @@
 import { BookOpen, Clock3, Dumbbell, Waves } from "lucide-react";
 import type { ChildDay } from "@/lib/kids";
+import { childAvatar } from "@/lib/child-avatars";
 import { Peeker } from "./peeker";
 
 export function ChildPlan({ child, index = 0 }: { child: ChildDay; index?: number }) {
+  const avatar = childAvatar(child.name);
   return (
     <article data-testid="kid-card" className="family-sheet min-w-0">
       <header className="flex items-center gap-3 border-b border-line pb-3">
-        <Peeker
-          shape={index % 2 ? "dome" : "blob"}
-          color={index % 2 ? "var(--teal)" : "var(--lilac)"}
-          eyes={index % 2 ? "wink" : "open"}
-          className="h-14 w-14 shrink-0"
-        />
+        {avatar ? (
+          <span
+            className="kid-avatar shrink-0"
+            style={{ ["--kid-ring" as string]: avatar.ring }}
+            data-testid="kid-avatar"
+          >
+            <img src={avatar.src} alt={avatar.alt} width={56} height={56} decoding="async" />
+          </span>
+        ) : (
+          <Peeker
+            shape={index % 2 ? "dome" : "blob"}
+            color={index % 2 ? "var(--teal)" : "var(--lilac)"}
+            eyes={index % 2 ? "wink" : "open"}
+            className="h-14 w-14 shrink-0"
+          />
+        )}
         <div className="min-w-0">
           <h3 className="break-words text-[22px] font-bold text-navy">{child.name}</h3>
           <p className="text-[14px] text-muted-foreground">План дня</p>

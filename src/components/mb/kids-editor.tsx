@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Plus, Trash2, Pencil, X } from "lucide-react";
-import { childrenOn, DAYS, kidsSchema, type Day, type Kids } from "@/lib/kids";
+import { childrenOn, DAYS, ensureLauraSchedule, kidsSchema, type Day, type Kids } from "@/lib/kids";
 import { ChildPlan } from "./child-plan";
 import { setKids, useData } from "@/lib/store";
 import { addDays, todayKey, weekday } from "@/lib/dates";
@@ -89,7 +89,7 @@ export function KidsEditor() {
   const d = useData();
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [k, setK] = useState<Kids>(() => structuredClone(d.kids));
+  const [k, setK] = useState<Kids>(() => structuredClone(ensureLauraSchedule(d.kids).kids));
   const [day, setDay] = useState<Day>("mon");
   const [err, setErr] = useState<string | null>(null);
   const setChild = (i: number, c: Child) =>
@@ -97,7 +97,7 @@ export function KidsEditor() {
 
   async function save() {
     if (busy) return;
-    const draft: Kids = {
+    const draftRaw: Kids = {
       children: k.children.map((c) => ({
         ...c,
         lessons: Object.fromEntries(
@@ -110,6 +110,7 @@ export function KidsEditor() {
       })),
       exceptions: k.exceptions.filter((e) => e.date),
     };
+    const draft = ensureLauraSchedule(draftRaw).kids;
     const r = kidsSchema.safeParse(draft);
     if (!r.success) {
       const i = r.error.issues[0];
