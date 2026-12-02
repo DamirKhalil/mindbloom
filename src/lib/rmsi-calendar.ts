@@ -40,18 +40,18 @@ export const RMSI_POSTER = "/school/rmsi-2026-2027.jpg";
 export const RMSI_GRID = "/school/rmsi-grid.jpg";
 
 export const RMSI_MONTHS: RmsiMonth[] = [
-  { id: "sep", label: "SEP.", star: "#d946ef", year: 2026, month: 9, art: "/school/months/sep-art.jpg", card: "/school/months/sep-card.jpg" },
-  { id: "oct", label: "OCT.", star: "#84cc16", year: 2026, month: 10, art: "/school/months/oct-art.jpg", card: "/school/months/oct-card.jpg" },
-  { id: "nov", label: "NOV.", star: "#ec4899", year: 2026, month: 11, art: "/school/months/nov-art.jpg", card: "/school/months/nov-card.jpg" },
-  { id: "dec", label: "DEC.", star: "#ef4444", year: 2026, month: 12, art: "/school/months/dec-art.jpg", card: "/school/months/dec-card.jpg" },
-  { id: "jan", label: "JAN.", star: "#a855f7", year: 2027, month: 1, art: "/school/months/jan-art.jpg", card: "/school/months/jan-card.jpg" },
-  { id: "feb", label: "FEB.", star: "#65a30d", year: 2027, month: 2, art: "/school/months/feb-art.jpg", card: "/school/months/feb-card.jpg" },
-  { id: "mar", label: "MAR.", star: "#c084fc", year: 2027, month: 3, art: "/school/months/mar-art.jpg", card: "/school/months/mar-card.jpg" },
-  { id: "apr", label: "APR.", star: "#38bdf8", year: 2027, month: 4, art: "/school/months/apr-art.jpg", card: "/school/months/apr-card.jpg" },
-  { id: "may", label: "MAY.", star: "#eab308", year: 2027, month: 5, art: "/school/months/may-art.jpg", card: "/school/months/may-card.jpg" },
-  { id: "jun", label: "JUN.", star: "#f97316", year: 2027, month: 6, art: "/school/months/jun-art.jpg", card: "/school/months/jun-card.jpg" },
-  { id: "jul", label: "JUL.", star: "#14b8a6", year: 2027, month: 7, art: "/school/months/jul-art.jpg", card: "/school/months/jul-card.jpg" },
-  { id: "aug", label: "AUG.", star: "#3b82f6", year: 2027, month: 8, art: "/school/months/aug-art.jpg", card: "/school/months/aug-card.jpg" },
+  { id: "sep", label: "SEP.", star: "#d946ef", year: 2026, month: 9, art: "/school/months/sep-card.jpg", card: "/school/months/sep-card.jpg" },
+  { id: "oct", label: "OCT.", star: "#84cc16", year: 2026, month: 10, art: "/school/months/oct-card.jpg", card: "/school/months/oct-card.jpg" },
+  { id: "nov", label: "NOV.", star: "#ec4899", year: 2026, month: 11, art: "/school/months/nov-card.jpg", card: "/school/months/nov-card.jpg" },
+  { id: "dec", label: "DEC.", star: "#ef4444", year: 2026, month: 12, art: "/school/months/dec-card.jpg", card: "/school/months/dec-card.jpg" },
+  { id: "jan", label: "JAN.", star: "#a855f7", year: 2027, month: 1, art: "/school/months/jan-card.jpg", card: "/school/months/jan-card.jpg" },
+  { id: "feb", label: "FEB.", star: "#65a30d", year: 2027, month: 2, art: "/school/months/feb-card.jpg", card: "/school/months/feb-card.jpg" },
+  { id: "mar", label: "MAR.", star: "#c084fc", year: 2027, month: 3, art: "/school/months/mar-card.jpg", card: "/school/months/mar-card.jpg" },
+  { id: "apr", label: "APR.", star: "#38bdf8", year: 2027, month: 4, art: "/school/months/apr-card.jpg", card: "/school/months/apr-card.jpg" },
+  { id: "may", label: "MAY.", star: "#eab308", year: 2027, month: 5, art: "/school/months/may-card.jpg", card: "/school/months/may-card.jpg" },
+  { id: "jun", label: "JUN.", star: "#f97316", year: 2027, month: 6, art: "/school/months/jun-card.jpg", card: "/school/months/jun-card.jpg" },
+  { id: "jul", label: "JUL.", star: "#14b8a6", year: 2027, month: 7, art: "/school/months/jul-card.jpg", card: "/school/months/jul-card.jpg" },
+  { id: "aug", label: "AUG.", star: "#3b82f6", year: 2027, month: 8, art: "/school/months/aug-card.jpg", card: "/school/months/aug-card.jpg" },
 ];
 
 const MARK_COLOR: Record<RmsiMark, string> = {
