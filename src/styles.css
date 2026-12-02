@@ -295,7 +295,11 @@
   .rmsi-month-art-wrap {
     margin-top: 0.45rem; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 7; background: #111;
   }
-  .rmsi-month-art { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* Official RMSI month card: crop to the illustration band only */
+  .rmsi-month-art {
+    width: 100%; height: 165%; object-fit: cover; object-position: center 22%;
+    display: block; transform: translateY(-18%);
+  }
   .rmsi-weekdays {
     margin-top: 0.45rem; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
     text-align: center; font-size: 0.7rem; font-weight: 800; color: var(--muted-foreground);
@@ -329,7 +333,10 @@
   .no-school-art {
     border-radius: 18px; overflow: hidden; min-height: 140px; background: #111;
   }
-  .no-school-art img { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 140px; }
+  .no-school-art img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center 22%;
+    display: block; min-height: 140px;
+  }
   .kid-avatar {
     display: grid; place-items: center; width: 56px; height: 56px; border-radius: 999px;
     padding: 3px; background: var(--kid-ring, var(--lilac));
