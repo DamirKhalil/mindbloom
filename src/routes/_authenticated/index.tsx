@@ -8,6 +8,7 @@ import { useEvents } from "@/lib/use-events";
 import { EventCard } from "@/components/mb/event-card";
 import { WeatherStrip } from "@/components/mb/weather";
 import { KidsToday } from "@/components/mb/kids-today";
+import { NoSchoolCard } from "@/components/mb/no-school-card";
 import { useQuickAdd } from "@/components/mb/quick-add";
 import { TaskBoard } from "@/components/mb/task-board";
 import { DayPulse } from "@/components/mb/day-pulse";
@@ -100,6 +101,7 @@ function Today() {
         )}
       </section>
 
+      <NoSchoolCard day={day} />
       <KidsToday day={day} />
 
       <div className="grid gap-6 lg:grid-cols-12">

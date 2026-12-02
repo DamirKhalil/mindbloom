@@ -258,6 +258,78 @@
     }
   }
   .family-sheet { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 20px; }
+
+  /* RMSI school calendar */
+  .rmsi-cal { display: grid; gap: 1.1rem; }
+  .rmsi-cal-banner {
+    border-radius: 28px; background: #f3f1ec; border: 1px solid var(--line); padding: 1.1rem 1.15rem 1.2rem;
+  }
+  .rmsi-brand { font-size: 0.875rem; font-weight: 800; letter-spacing: 0.04em; }
+  .rmsi-year { margin-top: 0.15rem; font-size: 1rem; font-weight: 700; color: var(--muted-foreground); }
+  .rmsi-heading {
+    margin-top: 0.35rem; font-size: clamp(1.6rem, 6vw, 2.4rem); font-weight: 900; letter-spacing: -0.02em; line-height: 1;
+  }
+  .rmsi-note { margin-top: 0.55rem; font-size: 0.9375rem; font-weight: 600; color: var(--muted-foreground); max-width: 42rem; }
+  .rmsi-poster-block { border-radius: 24px; background: var(--card); border: 1px solid var(--line); padding: 0.75rem; }
+  .rmsi-zoom-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-bottom: 0.55rem; }
+  .rmsi-poster-scroll {
+    overflow: auto; max-height: min(70vh, 720px); border-radius: 16px; background: #eceae4;
+    -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y pinch-zoom;
+  }
+  .rmsi-poster { display: block; height: auto; }
+  .rmsi-legend {
+    display: flex; flex-wrap: wrap; gap: 0.65rem 1rem; font-size: 0.875rem; font-weight: 700;
+  }
+  .rmsi-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .rmsi-legend i { width: 14px; height: 14px; border-radius: 999px; display: inline-block; }
+  .rmsi-months {
+    display: grid; gap: 0.85rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  }
+  .rmsi-month {
+    background: #fff; border-radius: 22px; border: 1px solid color-mix(in oklab, var(--line) 80%, transparent);
+    box-shadow: 0 10px 24px -18px oklch(0.2 0.07 275 / 0.4); padding: 0.75rem 0.7rem 0.85rem;
+  }
+  .rmsi-month-title { font-size: 1.35rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1; }
+  .rmsi-star { margin-left: 0.15rem; font-size: 0.95rem; vertical-align: super; }
+  .rmsi-month-art-wrap {
+    margin-top: 0.45rem; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 7; background: #111;
+  }
+  .rmsi-month-art { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .rmsi-weekdays {
+    margin-top: 0.45rem; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+    text-align: center; font-size: 0.7rem; font-weight: 800; color: var(--muted-foreground);
+  }
+  .rmsi-days { margin-top: 0.2rem; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+  .rmsi-day {
+    aspect-ratio: 1; border: 0; border-radius: 999px; background: transparent; color: var(--ink);
+    font-size: 0.78rem; font-weight: 800; cursor: pointer; display: grid; place-items: center;
+  }
+  .rmsi-day.is-empty { visibility: hidden; pointer-events: none; }
+  .rmsi-day.is-today { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .rmsi-day.is-selected { box-shadow: inset 0 0 0 2px var(--ink); }
+  .rmsi-selected {
+    border-radius: 22px; background: var(--paper); border: 1px solid var(--line); padding: 1rem 1.1rem;
+  }
+  .no-school-card {
+    display: grid; gap: 0.85rem; align-items: stretch;
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 28px; overflow: hidden; border: 1px solid var(--line);
+    background:
+      linear-gradient(135deg, color-mix(in oklab, var(--no-school-star, var(--lilac)) 22%, white), white 55%);
+    padding: 1rem;
+  }
+  @media (min-width: 720px) {
+    .no-school-card { grid-template-columns: minmax(0, 1.2fr) minmax(140px, 0.8fr); }
+  }
+  .no-school-kicker { font-size: 0.8125rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted-foreground); }
+  .no-school-title { margin-top: 0.2rem; font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 900; line-height: 1.1; }
+  .no-school-text { margin-top: 0.4rem; font-size: 1rem; font-weight: 600; max-width: 36rem; }
+  .no-school-clubs { margin-top: 0.65rem; display: grid; gap: 0.3rem; font-size: 0.9375rem; }
+  .no-school-art {
+    border-radius: 18px; overflow: hidden; min-height: 140px; background: #111;
+  }
+  .no-school-art img { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 140px; }
   .kid-avatar {
     display: grid; place-items: center; width: 56px; height: 56px; border-radius: 999px;
     padding: 3px; background: var(--kid-ring, var(--lilac));
