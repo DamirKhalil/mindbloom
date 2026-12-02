@@ -14,6 +14,8 @@ import { GoogleEventButton } from "@/components/mb/google-event-dialog";
 import { eventKind } from "@/lib/event-kind";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { SchoolCalendar } from "@/components/mb/school-calendar";
+import { rmsiNoSchool } from "@/lib/rmsi-calendar";
 
 const DOT: Record<string, string> = {
   study: "var(--lilac)",
@@ -25,16 +27,16 @@ const DOT: Record<string, string> = {
   other: "var(--apricot)",
 };
 
-type CalSearch = { view?: "day" | "month"; date?: string };
+type CalSearch = { view?: "day" | "month" | "school"; date?: string };
 
 export const Route = createFileRoute("/_authenticated/calendar")({
   validateSearch: (s: Record<string, unknown>): CalSearch => {
     const out: CalSearch = {};
-    if (s["view"] === "day" || s["view"] === "month") out.view = s["view"];
+    if (s["view"] === "day" || s["view"] === "month" || s["view"] === "school") out.view = s["view"];
     if (typeof s["date"] === "string" && isValidKey(s["date"])) out.date = s["date"];
     return out;
   },
-  head: () => pageHead("Календарь", "День и месяц: ваши события и школьные выходные."),
+  head: () => pageHead("Календарь", "День, месяц и школьный календарь RMSI."),
   component: CalendarPage,
 });
 
@@ -61,19 +63,42 @@ function CalendarPage() {
 
   return (
     <div>
-      <PageHeader kicker="Календарь" title={view === "month" ? `${monthName(y, m)} ${y}` : formatLong(selected)}>
-        <div role="tablist" aria-label="Вид календаря" className="flex gap-2">
-          {(["day", "month"] as const).map((k) => (
-            <Button variant="secondary" key={k} role="tab" aria-selected={view === k} type="button" onClick={() => go({ view: k })} className={cn("mb-btn mb-btn-sm h-auto shadow-none", view === k ? "bg-bloom text-primary-foreground" : "")}>
-              {k === "day" ? "День" : "Месяц"}
+      <PageHeader
+        kicker="Календарь"
+        title={view === "school" ? "Школьный календарь" : view === "month" ? `${monthName(y, m)} ${y}` : formatLong(selected)}
+      >
+        <div role="tablist" aria-label="Вид календаря" className="flex flex-wrap gap-2">
+          {(
+            [
+              ["day", "День"],
+              ["month", "Месяц"],
+              ["school", "Школьный календарь"],
+            ] as const
+          ).map(([k, label]) => (
+            <Button
+              variant="secondary"
+              key={k}
+              role="tab"
+              aria-selected={view === k}
+              type="button"
+              onClick={() => go({ view: k })}
+              className={cn("mb-btn mb-btn-sm h-auto shadow-none", view === k ? "bg-bloom text-primary-foreground" : "")}
+            >
+              {label}
             </Button>
           ))}
         </div>
-        <Button type="button" onClick={() => open({ kind: "event", date: selected })} className="mb-btn mb-btn-sm mb-btn-primary h-auto whitespace-normal shadow-none">
-          <Plus className="h-5 w-5" aria-hidden="true" /> Событие
-        </Button>
+        {view !== "school" && (
+          <Button type="button" onClick={() => open({ kind: "event", date: selected })} className="mb-btn mb-btn-sm mb-btn-primary h-auto whitespace-normal shadow-none">
+            <Plus className="h-5 w-5" aria-hidden="true" /> Событие
+          </Button>
+        )}
       </PageHeader>
 
+      {view === "school" ? (
+        <SchoolCalendar today={v.today} selected={selected} onSelect={(date) => go({ date, view: "school" })} />
+      ) : (
+      <>
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <Button variant="secondary" type="button" className="mb-btn mb-icon-btn mb-btn-sm h-auto w-12 shadow-none" aria-label={view === "month" ? "Предыдущий месяц" : "Предыдущий день"} onClick={() => (view === "month" ? shiftMonth(-1) : go({ date: addDays(selected, -1) }))}>
           <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -98,7 +123,7 @@ function CalendarPage() {
               {grid.map((k) => {
                 const inMonth = parseKey(k).m === m;
                 const evs = dayEvents(k);
-                const hol = dayHolidays(k).length > 0;
+                const hol = dayHolidays(k).length > 0 || !!rmsiNoSchool(k);
                 const isSel = k === selected;
                 const isToday = k === v.today;
                 return (
@@ -146,6 +171,11 @@ function CalendarPage() {
           <div className="min-w-0"><h2 id="sel-title" className="text-[20px] font-bold leading-snug break-words">{view === "month" ? formatLong(selected) : "События дня"}</h2><p className="text-[14px] text-muted-foreground">Событий: {selEvents.length}</p></div>
           <Button variant="secondary" size="icon" className="h-11 w-11 shrink-0 rounded-full" aria-label="Добавить событие на выбранную дату" title="Добавить событие" onClick={() => open({ kind: "event", date: selected })}><Plus aria-hidden="true" /></Button>
           </div>
+          {rmsiNoSchool(selected) && (
+            <p className="mt-3 rounded-2xl border border-line bg-skyblue/40 px-3 py-2 text-sm font-bold">
+              RMSI: {rmsiNoSchool(selected)!.title}
+            </p>
+          )}
           {selHol.map((h) => (
             <p key={h.id} className="mt-3 rounded-2xl border border-line bg-rose px-3 py-2 text-sm font-bold">Школьные выходные: {h.title}</p>
           ))}
@@ -164,6 +194,8 @@ function CalendarPage() {
         </section>
       </div>
       <div className="mt-6"><ChatGptDictate kind="event" /></div>
+      </>
+      )}
     </div>
   );
 }

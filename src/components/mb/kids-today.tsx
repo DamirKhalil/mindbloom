@@ -1,13 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import { childrenOn } from "@/lib/kids";
 import { overlaps } from "@/lib/dates";
+import { rmsiNoSchool } from "@/lib/rmsi-calendar";
 import { useView } from "@/lib/store";
 import { ChildPlan } from "./child-plan";
 
 export function KidsToday({ day }: { day: string }) {
   const v = useView();
+  const rmsi = rmsiNoSchool(day);
   const hol = v.holidays.find((h) => overlaps(day, h.start, h.end));
-  const list = childrenOn(v.kids, day, hol?.title ?? null);
+  const holidayTitle = rmsi?.title ?? hol?.title ?? null;
+  const list = childrenOn(v.kids, day, holidayTitle);
   return (
     <section aria-labelledby="kids-title" className="grid min-w-0 gap-3">
       <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline">
