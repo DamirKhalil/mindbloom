@@ -38,6 +38,7 @@ function page(path: string) { const Component = mocks.pages[path]; if (!Componen
 it("holiday retry preserves its draft id and only acknowledges confirmed writes", async () => {
   mocks.upsert.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
   mount(page("/_authenticated/holidays"));
+  fireEvent.click(screen.getByRole("tab", { name: /Мои события/i }));
   fireEvent.change(screen.getByLabelText("Название"), { target: { value: "Пауза школы" } });
   fireEvent.change(screen.getByLabelText("С"), { target: { value: "2026-12-01" } });
   fireEvent.click(screen.getByRole("button", { name: "Добавить" }));

@@ -11,7 +11,7 @@ const ITEMS = [
   { to: "/tasks", t: "Актуальные дела", c: "" },
   { to: "/mail", t: "Почта", c: "" },
   { to: "/trips", t: "Поездки", c: "" },
-  { to: "/holidays", t: "Школьные выходные", c: "" },
+  { to: "/holidays", t: "Праздники", c: "" },
   { to: "/documents", t: "Документы", c: "" },
   { to: "/settings", t: "Настройки", c: "" },
 ] as const;

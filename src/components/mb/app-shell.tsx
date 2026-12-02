@@ -17,7 +17,7 @@ const NAV = [
 ] as const;
 
 const EXTRA = [
-  { to: "/holidays", label: "Школьные выходные", icon: School },
+  { to: "/holidays", label: "Праздники", icon: School },
 ] as const;
 
 const linkCls =
@@ -27,8 +27,14 @@ const activeCls = "bg-cream! text-ink!";
 export function AppShell({ children }: { children: ReactNode }) {
   const { open } = useQuickAdd();
   const st = useStoreState();
-  const ready = st.status === "ready";
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const preview =
+    import.meta.env.DEV &&
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("preview") === "1";
+  const ready = st.status === "ready" || preview;
   useEffect(() => {
+    if (preview) return;
     supabase.auth.getUser().then(({ data }) => { if (data.user) void startCloud(data.user.id); });
     const { data: sub } = supabase.auth.onAuthStateChange((ev, session) => {
       if (ev === "SIGNED_OUT") resetStore();
@@ -37,8 +43,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     const onVis = () => { if (document.visibilityState === "visible") void refreshIfIdle(); };
     document.addEventListener("visibilitychange", onVis);
     return () => { sub.subscription.unsubscribe(); document.removeEventListener("visibilitychange", onVis); };
-  }, []);
-  const path = useRouterState({ select: (s) => s.location.pathname });
+  }, [preview]);
   return (
     <div className="min-h-screen">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-chartreuse focus:px-4 focus:py-2 focus:font-bold">

@@ -422,7 +422,7 @@
   .task-cat-progress { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; min-width: 0; }
   .task-cat-track { display: block; height: 10px; border-radius: 999px; overflow: hidden; }
   .task-cat-fill { display: block; height: 100%; border-radius: 999px; }
-  .task-cat-pct { font-size: 0.875rem; font-weight: 800; tabular-nums; }
+  .task-cat-pct { font-size: 0.875rem; font-weight: 800; font-variant-numeric: tabular-nums; }
   .task-cat-chevron { width: 20px; height: 20px; color: var(--muted-foreground); transition: transform 0.18s ease; }
   .task-cat-body {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(88px, 120px);
@@ -591,4 +591,201 @@
   .mb-lift, .mb-bar, .mb-pupils { transition: none !important; }
   .mb-lift:hover { transform: none; }
   .mb-enter, .mb-blink { animation: none !important; }
+}
+
+/* Holidays posters — Spain / Catalonia collection */
+.hz-page {
+  --hz-cream: #f3ebe0;
+  --hz-ink: #141428;
+  --hz-red: #c81e1e;
+  --hz-navy: #1a2744;
+  --hz-pink: #e83e8c;
+  --hz-poster: "Oswald", "Arial Narrow", Impact, sans-serif;
+  margin: -0.25rem -0.15rem 0;
+  padding: 0.35rem 0.15rem 1.5rem;
+  background:
+    radial-gradient(rgba(50, 35, 20, 0.07) 0.55px, transparent 0.75px),
+    radial-gradient(rgba(20, 15, 10, 0.04) 1.1px, transparent 1.3px),
+    var(--hz-cream);
+  background-size: 2.5px 2.5px, 7px 7px, auto;
+  color: var(--hz-ink);
+  border-radius: 18px;
+}
+.hz-head {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start; gap: 0.55rem; position: relative; padding: 0.35rem 0.2rem 0.7rem;
+}
+.hz-back {
+  width: 44px; height: 44px; border-radius: 999px; border: 1.5px solid color-mix(in oklab, var(--hz-ink) 25%, transparent);
+  display: grid; place-items: center; color: var(--hz-ink); background: color-mix(in oklab, white 70%, transparent);
+}
+.hz-title-row {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.45rem 0.75rem;
+}
+.hz-title {
+  font-family: var(--hz-poster); font-size: clamp(2.15rem, 9.5vw, 3.1rem); line-height: 0.92;
+  letter-spacing: 0.01em; font-weight: 700; margin: 0; text-transform: uppercase;
+  overflow-wrap: normal; word-break: keep-all; hyphens: none;
+}
+.hz-sub {
+  margin: 0; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.16em;
+  color: color-mix(in oklab, var(--hz-ink) 65%, transparent); white-space: nowrap;
+}
+.hz-head-cat {
+  width: 96px; height: 56px; object-fit: contain; object-position: bottom right;
+  align-self: start; margin-top: -0.35rem; margin-right: -0.15rem;
+}
+.hz-tabs {
+  display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.95rem;
+}
+.hz-tab {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.28rem; min-height: 38px;
+  padding: 0 0.65rem; border-radius: 999px;
+  border: 1.5px solid color-mix(in oklab, var(--hz-ink) 22%, transparent);
+  background: color-mix(in oklab, white 75%, transparent); color: var(--hz-ink);
+  font-size: 0.72rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.hz-tab-label { white-space: nowrap; }
+.hz-tab.is-on {
+  background: linear-gradient(160deg, #5a2748, #3d152f);
+  border-color: #3d152f; color: #fff7f0;
+}
+.hz-lead { font-size: 0.9375rem; font-weight: 600; color: color-mix(in oklab, var(--hz-ink) 70%, transparent); max-width: 40rem; }
+.hz-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem;
+}
+@media (max-width: 360px) {
+  .hz-grid { grid-template-columns: 1fr; }
+}
+.hz-card {
+  position: relative; display: grid; grid-template-rows: auto minmax(118px, 1.25fr) auto auto;
+  min-height: 280px; border-radius: 18px; overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--hz-ink) 10%, transparent);
+  box-shadow: 0 12px 24px -18px oklch(0.2 0.05 40 / 0.5);
+  background: #fffaf3;
+}
+.hz-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0.22;
+  background: radial-gradient(rgba(30, 20, 10, 0.35) 0.4px, transparent 0.7px);
+  background-size: 2.4px 2.4px; mix-blend-mode: multiply;
+}
+.hz-card-top, .hz-art-wrap, .hz-blurb { position: relative; z-index: 2; }
+.hz-card-top {
+  position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem; padding: 0.6rem 0.55rem 0.1rem; align-items: start; min-height: 3.4rem;
+}
+.hz-card-title {
+  font-family: var(--hz-poster); font-size: clamp(1.05rem, 3.7vw, 1.38rem); line-height: 1;
+  letter-spacing: 0.005em; text-transform: uppercase; margin: 0; color: var(--hz-navy); font-weight: 700;
+  overflow-wrap: break-word; word-break: normal; hyphens: none;
+}
+.hz-date-badge {
+  position: relative; top: 0; right: 0; z-index: 3;
+  display: grid; justify-items: center; gap: 0.02rem; padding: 0.28rem 0.36rem 0.3rem;
+  background: var(--hz-red); color: #fff; font-family: var(--hz-poster); font-weight: 600;
+  letter-spacing: 0.02em; line-height: 1; text-align: center; min-width: 3.2rem;
+  border-radius: 3px; flex-shrink: 0;
+  box-shadow: 0 4px 10px -6px oklch(0.2 0.05 40 / 0.55);
+}
+.hz-date-day { font-size: 1.05rem; font-weight: 700; }
+.hz-date-month { font-size: 0.55rem; letter-spacing: 0.04em; white-space: nowrap; }
+.hz-art-wrap { position: relative; min-height: 132px; overflow: hidden; }
+.hz-art-scene { position: absolute; inset: 0; }
+.hz-art-photo-wrap { background: transparent; }
+.hz-art-photo {
+  width: 100%; height: 100%; object-fit: cover; object-position: center 62%;
+  display: block; pointer-events: none; user-select: none;
+}
+.hz-blurb {
+  margin: 0; padding: 0.55rem 0.65rem 0.8rem; font-size: 0.72rem; font-weight: 600; line-height: 1.35;
+  color: color-mix(in oklab, var(--hz-ink) 88%, transparent);
+}
+.hz-card-actions { position: absolute; right: 0.35rem; bottom: 0.35rem; display: flex; gap: 0.2rem; z-index: 2; }
+.hz-icon-btn {
+  width: 34px; height: 34px; border-radius: 999px; border: 0; background: color-mix(in oklab, white 80%, transparent);
+  display: grid; place-items: center; cursor: pointer; color: var(--hz-ink);
+}
+.hz-form {
+  border-radius: 18px; background: color-mix(in oklab, white 78%, transparent);
+  border: 1px solid color-mix(in oklab, var(--hz-ink) 12%, transparent); padding: 1rem; display: grid; gap: 0.75rem;
+}
+.hz-form-title { font-family: var(--hz-poster); font-size: 1.7rem; letter-spacing: 0.02em; margin: 0; }
+
+.hz-cat-corner { position: absolute; left: 2%; bottom: -6%; width: 42%; height: auto; }
+.hz-cat-right { left: auto; right: 2%; }
+.hz-cat-center { position: absolute; left: 50%; top: 50%; width: 55%; transform: translate(-50%, -42%); }
+
+/* Theme skins — pillar posters match approved mockup */
+.hz-theme-diada { background: #f7efe4; }
+.hz-theme-diada .hz-art-wrap { background: #f6e7c8; }
+.hz-theme-diada .hz-date-badge { background: var(--hz-red); }
+
+.hz-theme-espana { background: #16233f; }
+.hz-theme-espana .hz-card-title, .hz-theme-espana .hz-blurb { color: #f8f4ec; }
+.hz-theme-espana .hz-date-badge { background: #111; color: #fff; }
+.hz-theme-espana .hz-art-wrap { background: #1a2744; }
+
+.hz-theme-navidad { background: #c81e1e; }
+.hz-theme-navidad .hz-card-title, .hz-theme-navidad .hz-blurb { color: #fff8f2; }
+.hz-theme-navidad .hz-date-badge { background: #111; color: #fff; }
+.hz-theme-navidad .hz-art-wrap { background: #b91c1c; }
+
+.hz-theme-ano { background: #f7efe4; }
+.hz-theme-ano .hz-card-title { color: var(--hz-navy); }
+.hz-theme-ano .hz-date-badge { background: var(--hz-pink); color: #fff; }
+.hz-theme-ano .hz-art-wrap { background: #f3e6f0; }
+.hz-theme-ano .hz-art-photo { object-position: center 60%; }
+
+.hz-theme-reyes { background: #241f55; }
+.hz-theme-reyes .hz-art-wrap { background: #312e81; }
+.hz-theme-reyes .hz-card-title, .hz-theme-reyes .hz-blurb { color: #fef3c7; }
+.hz-theme-reyes .hz-date-badge { background: #f59e0b; color: #111; }
+
+.hz-theme-merce { background: #5c1d0d; }
+.hz-theme-merce .hz-art-wrap { background: #7c2d12; }
+.hz-theme-merce .hz-card-title, .hz-theme-merce .hz-blurb { color: #fff7ed; }
+.hz-theme-merce .hz-date-badge { background: #f59e0b; color: #111; }
+
+.hz-theme-joan { background: #0b1220; }
+.hz-theme-joan .hz-art-wrap { background: #0f172a; }
+.hz-theme-joan .hz-card-title, .hz-theme-joan .hz-blurb { color: #fff7ed; }
+.hz-theme-joan .hz-date-badge { background: #f97316; color: #111; }
+.hz-theme-joan .hz-fire {
+  position: absolute; inset: 0; background: radial-gradient(circle at 50% 70%, #f97316 0 18%, transparent 45%);
+}
+
+.hz-theme-trabajo { background: #5f1212; }
+.hz-theme-trabajo .hz-art-wrap { background: #7f1d1d; }
+.hz-theme-trabajo .hz-card-title, .hz-theme-trabajo .hz-blurb { color: #fff1f2; }
+
+.hz-theme-constitucion { background: #152a45; }
+.hz-theme-constitucion .hz-art-wrap { background: #1e3a5f; }
+.hz-theme-constitucion .hz-card-title, .hz-theme-constitucion .hz-blurb { color: #eff6ff; }
+
+.hz-theme-inmaculada { background: #3b1570; }
+.hz-theme-inmaculada .hz-art-wrap { background: #4c1d95; }
+.hz-theme-inmaculada .hz-card-title, .hz-theme-inmaculada .hz-blurb { color: #f5f3ff; }
+.hz-theme-inmaculada .hz-date-badge { background: #fde68a; color: #111; }
+
+.hz-theme-carnaval { background: #6b1238; }
+.hz-theme-carnaval .hz-art-wrap { background: #831843; }
+.hz-theme-carnaval .hz-card-title, .hz-theme-carnaval .hz-blurb { color: #fdf2f8; }
+.hz-theme-carnaval .hz-date-badge { background: var(--hz-pink); }
+
+.hz-theme-santa { background: #243041; }
+.hz-theme-santa .hz-art-wrap { background: #334155; }
+.hz-theme-santa .hz-card-title, .hz-theme-santa .hz-blurb { color: #f8fafc; }
+
+.hz-theme-generic { background: #2f2b28; }
+.hz-theme-generic .hz-art-wrap { background: #44403c; }
+.hz-theme-generic .hz-card-title, .hz-theme-generic .hz-blurb { color: #fafaf9; }
+
+.hz-full { position: absolute; inset: 8% 10%; width: 80%; height: 80%; }
+
+@media (min-width: 900px) {
+  .hz-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; }
+  .hz-card { min-height: 300px; }
+  .hz-card-title { font-size: 1.65rem; }
+  .hz-blurb { font-size: 0.8125rem; }
+  .hz-art-wrap { min-height: 128px; }
 }
