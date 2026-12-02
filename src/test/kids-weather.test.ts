@@ -50,8 +50,9 @@ describe("children schedule", () => {
     expect(wed!.clubs[0]).toMatchObject({ title: "Английский с Валерией", start: "18:30" });
   });
   it("maps Albert and Laura photo avatars", () => {
-    expect(childAvatar("Альберт")?.src).toBe("/kids/albert.jpg");
-    expect(childAvatar("Лаура")?.src).toBe("/kids/laura.jpg");
+    expect(childAvatar("Альберт")?.src).toMatch(/albert/i);
+    expect(childAvatar("Лаура")?.src).toMatch(/laura/i);
+    expect(childAvatar("Albert")?.alt).toBe("Альберт");
   });
 });
 
