@@ -2,13 +2,28 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import {
+  CalendarDays,
+  CalendarPlus,
+  ChevronUp,
+  Flag,
+  MoreVertical,
+  Reply,
+  Star,
+  Zap,
+} from "lucide-react";
 import { toast } from "sonner";
 import { getMessageBody, getSynced, prepareDay, syncNow } from "@/lib/cloud.functions";
-import { todayKey } from "@/lib/dates";
+import { addDays, formatDayMonth, todayKey } from "@/lib/dates";
+import { MAIL_PRIORITY, mailPriority, senderInitial, senderLabel } from "@/lib/mail-priority";
+import { cn } from "@/lib/utils";
 import { AccountSwitch } from "./account-switch";
 import { fmtTime } from "./connections";
+import { useQuickAdd } from "./quick-add";
 
 const hm = (iso: string | null) => (iso ? new Intl.DateTimeFormat("ru-RU", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" }).format(new Date(iso)) : "");
+const dayFromIso = (iso: string | null) => todayKey(iso ? new Date(iso) : new Date());
+const clock = (iso: string | null) => hm(iso) || "—";
 
 export function useSynced() {
   const fetchSynced = useServerFn(getSynced);
@@ -94,89 +109,208 @@ function MessageBody({ accountId, messageId }: { accountId: string; messageId: s
   );
 }
 
-function senderLabel(raw: string) {
-  const name = raw.split("<")[0]?.trim();
-  return name || raw;
+function dayHeading(day: string, today: string) {
+  const label = formatDayMonth(day);
+  if (day === today) return `Сегодня, ${label}`;
+  if (day === addDays(today, -1)) return `Вчера, ${label}`;
+  return label;
+}
+
+function PriorityIcon({ id }: { id: keyof typeof MAIL_PRIORITY }) {
+  if (id === "high") return <Flag className="h-3.5 w-3.5" aria-hidden="true" />;
+  if (id === "reply") return <Zap className="h-3.5 w-3.5" aria-hidden="true" />;
+  return <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />;
 }
 
 export function GoogleMailList() {
   const q = useSynced();
   const qc = useQueryClient();
   const sync = useServerFn(syncNow);
+  const { open: openQuick } = useQuickAdd();
   const [only, setOnly] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
-  const m = useMutation({ mutationFn: () => sync(), onSuccess: (r) => { r.mail ? toast.error(`Не всё обновилось: ${r.mail}`) : toast.success("Почта обновлена"); qc.invalidateQueries(); }, onError: () => toast.error("Не удалось обновить почту — проверьте связь и повторите.") });
+  const [starred, setStarred] = useState<Record<string, boolean>>({});
+  const [menuId, setMenuId] = useState<string | null>(null);
+  const m = useMutation({
+    mutationFn: () => sync(),
+    onSuccess: (r) => {
+      r.mail ? toast.error(`Не всё обновилось: ${r.mail}`) : toast.success("Почта обновлена");
+      qc.invalidateQueries();
+    },
+    onError: () => toast.error("Не удалось обновить почту — проверьте связь и повторите."),
+  });
   if (q.isPending) return <p>Загружаю письма…</p>;
-  if (q.isError) return <p>Не удалось загрузить письма. <button type="button" className="font-bold underline" onClick={() => q.refetch()}>Повторить</button></p>;
+  if (q.isError)
+    return (
+      <p>
+        Не удалось загрузить письма.{" "}
+        <button type="button" className="font-bold underline" onClick={() => q.refetch()}>
+          Повторить
+        </button>
+      </p>
+    );
   const d = q.data;
+  const today = todayKey();
   const mailAccounts = d.accounts.filter((a) => a.links.some((l) => l.connector === "google_mail" && l.status !== "disconnected"));
   if (!mailAccounts.length) return null;
   const msgs = d.messages.filter((x) => !only || x.account_id === only);
+  const groupMap = new Map<string, typeof msgs>();
+  for (const msg of msgs) {
+    const day = dayFromIso(msg.received_at);
+    const list = groupMap.get(day) ?? [];
+    list.push(msg);
+    groupMap.set(day, list);
+  }
+  const groups = [...groupMap.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+
   return (
-    <section aria-labelledby="inbox-title" className="mb-8 rounded-[28px] bg-card p-4 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="inbox-title" className="text-[24px] font-extrabold">Последние письма</h2>
-        <button type="button" className="mb-btn mb-btn-sm bg-paper" disabled={m.isPending} onClick={() => m.mutate()}>{m.isPending ? "Обновляю…" : "Обновить сейчас"}</button>
+    <section aria-labelledby="inbox-title" className="mb-8">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[28px] bg-card p-4 sm:p-5">
+        <h2 id="inbox-title" className="text-[24px] font-extrabold">
+          Последние письма
+        </h2>
+        <button type="button" className="mb-btn mb-btn-sm bg-paper" disabled={m.isPending} onClick={() => m.mutate()}>
+          {m.isPending ? "Обновляю…" : "Обновить сейчас"}
+        </button>
+        <div className="w-full">
+          <AccountSwitch label="Чья почта" accounts={mailAccounts.map((a) => ({ id: a.id, label: a.label }))} value={only} onChange={setOnly} />
+          <AccountStatus d={d} connector="google_mail" only={only} />
+        </div>
       </div>
-      <div className="mt-3"><AccountSwitch label="Чья почта" accounts={mailAccounts.map((a) => ({ id: a.id, label: a.label }))} value={only} onChange={setOnly} /></div>
-      <AccountStatus d={d} connector="google_mail" only={only} />
-      {msgs.length ? (
-        <ul className="mt-4 grid gap-3">
-          {msgs.map((msg) => {
-            const key = `${msg.account_id}:${msg.message_id}`;
-            const open = openId === key;
-            return (
-              <li key={key} className="mb-mail-row min-w-0" data-unread={msg.unread}>
-                <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className={"break-words text-[17px] " + (msg.unread ? "font-extrabold" : "font-semibold")}>
-                        {msg.subject}
-                      </p>
-                      {msg.unread && (
-                        <span className="rounded-full bg-chartreuse/40 px-2 py-0.5 text-[12px] font-bold">
-                          новое
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-1 break-words text-[14px] text-muted-foreground">
-                      <span
-                        className="mr-1 inline-flex rounded-full bg-card px-2 py-0.5 font-bold text-ink"
-                        data-testid="mail-account"
-                      >
-                        {msg.account}
-                      </span>
-                      {senderLabel(msg.sender)} · {fmtTime(msg.received_at)}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      className="mb-btn mb-btn-sm bg-card ring-1 ring-line"
-                      aria-expanded={open}
-                      onClick={() => setOpenId(open ? null : key)}
-                    >
-                      {open ? "Скрыть" : "Читать"}
-                    </button>
-                    {msg.link && (
-                      <a
-                        href={msg.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mb-btn mb-btn-sm bg-card ring-1 ring-line"
-                      >
-                        В Gmail
-                      </a>
-                    )}
-                  </div>
-                </div>
-                {open && <MessageBody accountId={msg.account_id} messageId={msg.message_id} />}
-              </li>
-            );
-          })}
-        </ul>
+
+      {groups.length ? (
+        <div className="mail-feed grid gap-6">
+          {groups.map(([day, list]) => (
+            <section key={day} aria-labelledby={`mail-day-${day}`}>
+              <div className="mail-day-head">
+                <CalendarDays className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                <h3 id={`mail-day-${day}`} className="mail-day-title">
+                  {dayHeading(day, today)}
+                </h3>
+                <span className="mail-day-count">{list.length}</span>
+              </div>
+              <ul className="mt-3 grid gap-3">
+                {list.map((msg) => {
+                  const key = `${msg.account_id}:${msg.message_id}`;
+                  const open = openId === key;
+                  const prio = MAIL_PRIORITY[mailPriority(msg)];
+                  const sender = senderLabel(msg.sender);
+                  return (
+                    <li key={key} className="mail-card" data-unread={msg.unread} data-testid="mail-card" style={{ ["--mail-accent" as string]: prio.accent }}>
+                      <div className="mail-card-accent" aria-hidden="true" />
+                      <div className="mail-card-body">
+                        <div className="mail-card-top">
+                          <div className="mail-card-identity">
+                            {msg.unread && <span className="mail-unread-dot" aria-label="непрочитано" />}
+                            <span className="mail-avatar" aria-hidden="true">
+                              {senderInitial(msg.sender)}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="mail-sender">
+                                <span className="font-extrabold">{sender}</span>
+                                <span className="mail-time">{clock(msg.received_at)}</span>
+                              </p>
+                              <p className="mail-account-line" data-testid="mail-account">
+                                {msg.account}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="mail-card-meta">
+                            <span className={cn("mail-tag", prio.tagClass)}>
+                              <PriorityIcon id={prio.id} />
+                              {prio.label}
+                            </span>
+                            <button
+                              type="button"
+                              className={cn("mail-icon-btn", starred[key] && "is-on")}
+                              aria-pressed={!!starred[key]}
+                              aria-label={starred[key] ? "Убрать из избранного" : "В избранное"}
+                              onClick={() => setStarred((s) => ({ ...s, [key]: !s[key] }))}
+                            >
+                              <Star className="h-4 w-4" fill={starred[key] ? "currentColor" : "none"} aria-hidden="true" />
+                            </button>
+                            <div className="relative">
+                              <button
+                                type="button"
+                                className="mail-icon-btn"
+                                aria-label="Ещё"
+                                aria-expanded={menuId === key}
+                                onClick={() => setMenuId(menuId === key ? null : key)}
+                              >
+                                <MoreVertical className="h-4 w-4" aria-hidden="true" />
+                              </button>
+                              {menuId === key && (
+                                <div className="mail-menu" role="menu">
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    className="mail-menu-item"
+                                    onClick={() => {
+                                      setOpenId(open ? null : key);
+                                      setMenuId(null);
+                                    }}
+                                  >
+                                    {open ? "Скрыть текст" : "Читать здесь"}
+                                  </button>
+                                  {msg.link && (
+                                    <a href={msg.link} target="_blank" rel="noopener noreferrer" role="menuitem" className="mail-menu-item" onClick={() => setMenuId(null)}>
+                                      Открыть в Gmail
+                                    </a>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        <button type="button" className="mail-card-content" onClick={() => setOpenId(open ? null : key)} aria-expanded={open}>
+                          <span className={cn("mail-subject", msg.unread && "is-unread")}>{msg.subject}</span>
+                          <span className="mail-snippet">{msg.snippet || "Нет превью текста"}</span>
+                        </button>
+
+                        <div className="mail-card-actions">
+                          {msg.link ? (
+                            <a href={msg.link} target="_blank" rel="noopener noreferrer" className="mail-action mail-action-primary">
+                              <Reply className="h-4 w-4" aria-hidden="true" />
+                              Ответить
+                            </a>
+                          ) : (
+                            <button
+                              type="button"
+                              className="mail-action mail-action-primary"
+                              onClick={() => toast.message("Ответ — в Gmail", { description: "Подключение только на чтение, отправка из кабинета недоступна." })}
+                            >
+                              <Reply className="h-4 w-4" aria-hidden="true" />
+                              Ответить
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="mail-action"
+                            onClick={() =>
+                              openQuick({
+                                kind: "task",
+                                title: msg.subject,
+                                due: today,
+                                body: `Из письма: ${sender}`,
+                              })
+                            }
+                          >
+                            <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+                            Поставить задачу
+                          </button>
+                        </div>
+                        {open && <MessageBody accountId={msg.account_id} messageId={msg.message_id} />}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
       ) : (
-        <p className="mt-3">За последние 7 дней писем нет.</p>
+        <p className="rounded-[28px] bg-card p-6">За последние 7 дней писем нет.</p>
       )}
     </section>
   );

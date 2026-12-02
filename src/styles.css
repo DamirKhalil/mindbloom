@@ -258,6 +258,94 @@
     }
   }
   .family-sheet { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 20px; }
+
+  /* RMSI school calendar */
+  .rmsi-cal { display: grid; gap: 1.1rem; }
+  .rmsi-cal-banner {
+    border-radius: 28px; background: #f3f1ec; border: 1px solid var(--line); padding: 1.1rem 1.15rem 1.2rem;
+  }
+  .rmsi-brand { font-size: 0.875rem; font-weight: 800; letter-spacing: 0.04em; }
+  .rmsi-year { margin-top: 0.15rem; font-size: 1rem; font-weight: 700; color: var(--muted-foreground); }
+  .rmsi-heading {
+    margin-top: 0.35rem; font-size: clamp(1.6rem, 6vw, 2.4rem); font-weight: 900; letter-spacing: -0.02em; line-height: 1;
+  }
+  .rmsi-note { margin-top: 0.55rem; font-size: 0.9375rem; font-weight: 600; color: var(--muted-foreground); max-width: 42rem; }
+  .rmsi-poster-block { border-radius: 24px; background: var(--card); border: 1px solid var(--line); padding: 0.75rem; }
+  .rmsi-zoom-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-bottom: 0.55rem; }
+  .rmsi-poster-scroll {
+    overflow: auto; max-height: min(70vh, 720px); border-radius: 16px; background: #eceae4;
+    -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y pinch-zoom;
+  }
+  .rmsi-poster { display: block; height: auto; }
+  .rmsi-legend {
+    display: flex; flex-wrap: wrap; gap: 0.65rem 1rem; font-size: 0.875rem; font-weight: 700;
+  }
+  .rmsi-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .rmsi-legend i { width: 14px; height: 14px; border-radius: 999px; display: inline-block; }
+  .rmsi-months {
+    display: grid; gap: 0.85rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  }
+  .rmsi-month {
+    background: #fff; border-radius: 22px; border: 1px solid color-mix(in oklab, var(--line) 80%, transparent);
+    box-shadow: 0 10px 24px -18px oklch(0.2 0.07 275 / 0.4); padding: 0.75rem 0.7rem 0.85rem;
+  }
+  .rmsi-month-title { font-size: 1.35rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1; }
+  .rmsi-star { margin-left: 0.15rem; font-size: 0.95rem; vertical-align: super; }
+  .rmsi-month-art-wrap {
+    margin-top: 0.45rem; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 7; background: #111;
+  }
+  /* Official RMSI month card: crop to the illustration band only */
+  .rmsi-month-art {
+    width: 100%; height: 165%; object-fit: cover; object-position: center 22%;
+    display: block; transform: translateY(-18%);
+  }
+  .rmsi-weekdays {
+    margin-top: 0.45rem; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+    text-align: center; font-size: 0.7rem; font-weight: 800; color: var(--muted-foreground);
+  }
+  .rmsi-days { margin-top: 0.2rem; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+  .rmsi-day {
+    aspect-ratio: 1; border: 0; border-radius: 999px; background: transparent; color: var(--ink);
+    font-size: 0.78rem; font-weight: 800; cursor: pointer; display: grid; place-items: center;
+  }
+  .rmsi-day.is-empty { visibility: hidden; pointer-events: none; }
+  .rmsi-day.is-today { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .rmsi-day.is-selected { box-shadow: inset 0 0 0 2px var(--ink); }
+  .rmsi-selected {
+    border-radius: 22px; background: var(--paper); border: 1px solid var(--line); padding: 1rem 1.1rem;
+  }
+  .no-school-card {
+    display: grid; gap: 0.85rem; align-items: stretch;
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 28px; overflow: hidden; border: 1px solid var(--line);
+    background:
+      linear-gradient(135deg, color-mix(in oklab, var(--no-school-star, var(--lilac)) 22%, white), white 55%);
+    padding: 1rem;
+  }
+  @media (min-width: 720px) {
+    .no-school-card { grid-template-columns: minmax(0, 1.2fr) minmax(140px, 0.8fr); }
+  }
+  .no-school-kicker { font-size: 0.8125rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted-foreground); }
+  .no-school-title { margin-top: 0.2rem; font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 900; line-height: 1.1; }
+  .no-school-text { margin-top: 0.4rem; font-size: 1rem; font-weight: 600; max-width: 36rem; }
+  .no-school-clubs { margin-top: 0.65rem; display: grid; gap: 0.3rem; font-size: 0.9375rem; }
+  .no-school-art {
+    border-radius: 18px; overflow: hidden; min-height: 140px; background: #111;
+  }
+  .no-school-art img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center 22%;
+    display: block; min-height: 140px;
+  }
+  .kid-avatar {
+    display: grid; place-items: center; width: 64px; height: 64px; border-radius: 999px;
+    padding: 3px; background: var(--kid-ring, var(--lilac));
+    box-shadow: 0 8px 18px -10px oklch(0.2 0.07 275 / 0.5);
+  }
+  .kid-avatar img {
+    width: 100%; height: 100%; border-radius: 999px; object-fit: cover; object-position: center 18%;
+    background: var(--paper); display: block;
+  }
   .notebook-composer { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 20px; }
   .notebook-page { border-radius: 22px; border: 1px solid var(--line); background: var(--card); border-top: 3px solid var(--lilac); }
   .mb-display { font-family: var(--font-display); font-weight: 800; letter-spacing: 0; line-height: 1.1; overflow-wrap: anywhere; }
@@ -312,6 +400,161 @@
     border: 1px solid var(--line); padding: 1rem 1.05rem;
     white-space: pre-wrap; overflow-wrap: anywhere;
     font-family: inherit; font-size: 0.96875rem; line-height: 1.55; color: var(--ink);
+  }
+
+  /* Tasks: category boards (mockup) */
+  .task-board { gap: 1rem; }
+  .task-cat {
+    position: relative; border-radius: 28px; border: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
+    padding: 0.85rem 1rem 1rem; overflow: hidden;
+  }
+  .task-cat-head {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(96px, 1.2fr) auto;
+    align-items: center; gap: 0.65rem 0.75rem; width: 100%;
+    background: transparent; border: 0; padding: 0.25rem 0.15rem; cursor: pointer; text-align: left; color: var(--ink);
+  }
+  .task-cat-icon {
+    width: 40px; height: 40px; border-radius: 999px; display: grid; place-items: center; flex-shrink: 0;
+  }
+  .task-cat-titleblock { min-width: 0; display: grid; gap: 0.1rem; }
+  .task-cat-title { font-size: 1.125rem; font-weight: 800; line-height: 1.2; }
+  .task-cat-count { font-size: 0.875rem; font-weight: 600; color: var(--muted-foreground); }
+  .task-cat-progress { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; min-width: 0; }
+  .task-cat-track { display: block; height: 10px; border-radius: 999px; overflow: hidden; }
+  .task-cat-fill { display: block; height: 100%; border-radius: 999px; }
+  .task-cat-pct { font-size: 0.875rem; font-weight: 800; tabular-nums; }
+  .task-cat-chevron { width: 20px; height: 20px; color: var(--muted-foreground); transition: transform 0.18s ease; }
+  .task-cat-body {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(88px, 120px);
+    gap: 0.5rem 0.75rem; align-items: end; margin-top: 0.65rem;
+  }
+  .task-cat-list { display: grid; gap: 0.55rem; min-width: 0; }
+  .task-cat-art { justify-self: end; width: 100%; max-width: 120px; pointer-events: none; }
+  .task-cat-art svg { width: 100%; height: auto; display: block; }
+  .task-row {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.65rem;
+    align-items: start; background: color-mix(in oklab, white 78%, transparent);
+    border-radius: 18px; padding: 0.7rem 0.75rem;
+  }
+  .task-row-topline { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 0.25rem; }
+  .task-time-pill {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    border-radius: 999px; background: color-mix(in oklab, var(--lilac) 40%, white);
+    color: var(--ink); font-size: 0.8125rem; font-weight: 700; padding: 0.2rem 0.55rem;
+  }
+  .task-row-title { display: block; font-size: 1rem; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+  .task-row-sub {
+    display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 0.2rem;
+    font-size: 0.875rem; font-weight: 600; color: var(--muted-foreground);
+  }
+  .task-row-actions { display: flex; align-items: center; gap: 0.15rem; }
+  .task-bell { color: oklch(0.72 0.16 55); display: grid; place-items: center; width: 28px; height: 28px; }
+  .task-care {
+    border: 1.5px dashed color-mix(in oklab, var(--line) 90%, var(--plum));
+    border-radius: 28px; background: color-mix(in oklab, var(--milk) 70%, white);
+    padding: 1.35rem 1.1rem 1.2rem; text-align: center;
+  }
+  .task-care-art {
+    position: relative; width: 56px; height: 56px; margin: 0 auto 0.75rem;
+    display: grid; place-items: center; color: oklch(0.55 0.16 300);
+  }
+  .task-care-spark {
+    position: absolute; inset: -4px; border-radius: 999px;
+    background:
+      radial-gradient(circle at 12% 30%, oklch(0.9 0.16 95) 0 3px, transparent 4px),
+      radial-gradient(circle at 88% 24%, oklch(0.9 0.16 95) 0 2.5px, transparent 3.5px),
+      radial-gradient(circle at 80% 78%, oklch(0.9 0.16 95) 0 3px, transparent 4px),
+      radial-gradient(circle at 18% 78%, oklch(0.9 0.16 95) 0 2px, transparent 3px);
+  }
+  .task-care-check {
+    position: absolute; right: 4px; bottom: 6px; background: oklch(0.72 0.17 145);
+    color: white; border-radius: 999px; padding: 2px;
+  }
+  .task-care-title { font-size: 1.125rem; font-weight: 800; }
+  .task-care-text { margin-top: 0.25rem; font-size: 0.9375rem; color: var(--muted-foreground); font-weight: 600; }
+  .task-care-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.95rem; }
+  .task-care-btn {
+    display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 0.95rem;
+    border: 0; border-radius: 999px; font-weight: 700; font-size: 0.9375rem; cursor: pointer;
+  }
+  .task-care-btn.care-read { background: color-mix(in oklab, var(--lilac) 55%, white); color: var(--ink); }
+  .task-care-btn.care-yoga { background: color-mix(in oklab, var(--skyblue) 55%, white); color: var(--ink); }
+  .task-care-btn.care-break { background: color-mix(in oklab, var(--apricot) 50%, white); color: var(--ink); }
+
+  /* Mail feed (mockup) */
+  .mail-feed { background: color-mix(in oklab, var(--rose) 18%, white); border-radius: 28px; padding: 1rem; }
+  .mail-day-head { display: flex; align-items: center; gap: 0.5rem; }
+  .mail-day-title { font-size: 1.0625rem; font-weight: 800; flex: 1; min-width: 0; }
+  .mail-day-count {
+    min-width: 28px; height: 28px; border-radius: 999px; background: color-mix(in oklab, var(--line) 70%, white);
+    display: grid; place-items: center; font-size: 0.8125rem; font-weight: 800; color: var(--muted-foreground);
+  }
+  .mail-card {
+    position: relative; display: grid; grid-template-columns: 8px minmax(0, 1fr);
+    border-radius: 22px; background: white; box-shadow: 0 8px 24px -16px oklch(0.2 0.07 275 / 0.35);
+    overflow: hidden;
+  }
+  .mail-card-accent { background: var(--mail-accent, var(--lilac)); }
+  .mail-card-body { padding: 0.95rem 0.95rem 0.85rem; min-width: 0; }
+  .mail-card-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.55rem 0.75rem; }
+  .mail-card-identity { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
+  .mail-unread-dot { width: 8px; height: 8px; border-radius: 999px; background: oklch(0.55 0.2 300); flex-shrink: 0; }
+  .mail-avatar {
+    width: 40px; height: 40px; border-radius: 999px; background: color-mix(in oklab, var(--lilac) 45%, white);
+    display: grid; place-items: center; font-weight: 800; color: var(--ink); flex-shrink: 0;
+  }
+  .mail-sender { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.55rem; font-size: 0.96875rem; }
+  .mail-time { font-size: 0.8125rem; font-weight: 600; color: var(--muted-foreground); }
+  .mail-account-line { font-size: 0.8125rem; font-weight: 600; color: var(--muted-foreground); }
+  .mail-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+  .mail-tag {
+    display: inline-flex; align-items: center; gap: 0.25rem; border-radius: 999px;
+    padding: 0.2rem 0.55rem; font-size: 0.75rem; font-weight: 800;
+  }
+  .mail-tag-high { background: color-mix(in oklab, oklch(0.62 0.19 25) 18%, white); color: oklch(0.5 0.19 25); }
+  .mail-tag-reply { background: color-mix(in oklab, oklch(0.72 0.16 55) 22%, white); color: oklch(0.55 0.14 55); }
+  .mail-tag-medium { background: color-mix(in oklab, oklch(0.62 0.12 240) 18%, white); color: oklch(0.48 0.12 240); }
+  .mail-tag-low { background: color-mix(in oklab, oklch(0.72 0.1 350) 18%, white); color: oklch(0.5 0.1 350); }
+  .mail-icon-btn {
+    width: 36px; height: 36px; border-radius: 999px; border: 0; background: transparent;
+    color: var(--muted-foreground); display: grid; place-items: center; cursor: pointer;
+  }
+  .mail-icon-btn.is-on { color: oklch(0.72 0.16 55); }
+  .mail-menu {
+    position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; min-width: 180px;
+    border-radius: 14px; border: 1px solid var(--line); background: white; padding: 0.35rem;
+    box-shadow: 0 12px 28px -18px oklch(0.2 0.07 275 / 0.45);
+  }
+  .mail-menu-item {
+    display: block; width: 100%; text-align: left; border: 0; background: transparent;
+    border-radius: 10px; padding: 0.55rem 0.7rem; font-weight: 700; font-size: 0.875rem; color: var(--ink); cursor: pointer;
+  }
+  .mail-menu-item:hover { background: var(--paper); }
+  .mail-card-content {
+    display: grid; gap: 0.25rem; width: 100%; margin-top: 0.7rem; padding: 0; border: 0;
+    background: transparent; text-align: left; cursor: pointer; color: inherit;
+  }
+  .mail-subject { font-size: 1.0625rem; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+  .mail-subject.is-unread { font-weight: 900; }
+  .mail-snippet {
+    font-size: 0.9375rem; font-weight: 500; color: var(--muted-foreground); line-height: 1.45;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .mail-card-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; }
+  .mail-action {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+    min-height: 44px; padding: 0 0.95rem; border-radius: 14px; border: 1px solid var(--line);
+    background: white; color: var(--ink); font-weight: 700; font-size: 0.9375rem; cursor: pointer; text-decoration: none;
+  }
+  .mail-action-primary { background: color-mix(in oklab, var(--lilac) 42%, white); border-color: transparent; }
+  @media (max-width: 640px) {
+    .task-cat-head { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .task-cat-progress { grid-column: 1 / -1; }
+    .task-cat-body { grid-template-columns: minmax(0, 1fr); }
+    .task-cat-art { max-width: 100px; justify-self: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .task-cat-chevron { transition: none !important; }
   }
   .mb-check {
     appearance: none; flex-shrink: 0; width: 30px; height: 30px; border: 1.5px solid var(--plum);

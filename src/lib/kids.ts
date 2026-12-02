@@ -99,6 +99,38 @@ export function childrenOn(kids: Kids, date: string, holiday: string | null): Ch
   });
 }
 
+const isMathClub = (title: string) => /математ/i.test(title);
+const isLauraEnglish = (title: string) => /английск/i.test(title);
+
+function clubsSignature(
+  clubs: { day: Day; title: string; start?: string | undefined; end?: string | undefined }[],
+) {
+  return JSON.stringify(
+    [...clubs]
+      .map((c) => ({ day: c.day, start: c.start ?? "", end: c.end ?? "", title: c.title.trim() }))
+      .sort((a, b) => `${a.day}|${a.start}|${a.title}`.localeCompare(`${b.day}|${b.start}|${b.title}`)),
+  );
+}
+
+/**
+ * Weekly Laura clubs live in the kids doc (one row per weekday) — not as repeated calendar events.
+ * Fixes times and removes duplicate math / English club rows for Лаура.
+ */
+export function ensureLauraSchedule(kids: Kids): { kids: Kids; changed: boolean } {
+  const idx = kids.children.findIndex((c) => /^лаур/i.test(c.name.trim()));
+  if (idx < 0) return { kids, changed: false };
+  const child = kids.children[idx]!;
+  const wanted = [
+    { day: "tue" as const, start: "18:00", title: "Математика" },
+    { day: "wed" as const, start: "18:30", title: "Английский с Валерией" },
+  ];
+  const others = child.clubs.filter((c) => !isMathClub(c.title) && !isLauraEnglish(c.title));
+  const nextClubs = [...others, ...wanted];
+  if (clubsSignature(child.clubs) === clubsSignature(nextClubs)) return { kids, changed: false };
+  const children = kids.children.map((c, i) => (i === idx ? { ...c, clubs: nextClubs } : c));
+  return { kids: { ...kids, children }, changed: true };
+}
+
 export const KIDS_EXAMPLE = `{
   "children": [
     {
@@ -113,7 +145,11 @@ export const KIDS_EXAMPLE = `{
     {
       "name": "Лаура",
       "lessons": { "tue": [{ "start": "09:00", "title": "Чтение" }] },
-      "clubs": [{ "day": "thu", "start": "17:30", "end": "18:30", "title": "Плавание" }],
+      "clubs": [
+        { "day": "tue", "start": "18:00", "title": "Математика" },
+        { "day": "wed", "start": "18:30", "title": "Английский с Валерией" },
+        { "day": "thu", "start": "17:30", "end": "18:30", "title": "Плавание" }
+      ],
       "kit": { "sport": [], "swim": ["thu"] }
     }
   ],

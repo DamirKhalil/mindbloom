@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { addDays, todayKey } from "./dates";
-import { EMPTY_KIDS, kidsSchema, type Kids } from "./kids";
+import { EMPTY_KIDS, ensureLauraSchedule, kidsSchema, type Kids } from "./kids";
 import { fixedProfile } from "./profile";
 
 export type Note = {
@@ -328,8 +328,10 @@ export async function startCloud(userId: string) {
   try {
     const r = await backend.load(userId);
     if (my !== gen) return;
-    const data = fromRows(r.items, r.docs);
-    acked = data;
+    const loaded = fromRows(r.items, r.docs);
+    const laura = ensureLauraSchedule(loaded.kids);
+    const data = laura.changed ? { ...loaded, kids: laura.kids } : loaded;
+    acked = loaded;
     const dec = legacyDecision(userId);
     set({
       data,
@@ -340,6 +342,7 @@ export async function startCloud(userId: string) {
           ? "В этом браузере есть старые записи другого аккаунта. В ваш аккаунт они не добавлены."
           : null,
     });
+    if (laura.changed) void flush();
   } catch (e) {
     if (my !== gen) return;
     console.error("cloud load failed", e);
