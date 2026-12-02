@@ -14,7 +14,14 @@ export function ChildPlan({ child, index = 0 }: { child: ChildDay; index?: numbe
             style={{ ["--kid-ring" as string]: avatar.ring }}
             data-testid="kid-avatar"
           >
-            <img src={avatar.src} alt={avatar.alt} width={56} height={56} decoding="async" />
+            <img
+              src={avatar.src}
+              alt={avatar.alt}
+              width={64}
+              height={64}
+              decoding="async"
+              loading="eager"
+            />
           </span>
         ) : (
           <Peeker
